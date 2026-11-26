@@ -415,15 +415,20 @@
             <label class="flex flex-col">บรรจุภัณฑ์
               <select id="inp-pk-type" onchange="onPackTypeChange()" class="border border-slate-300 rounded-md px-1.5 py-1 bg-slate-50">
                 <option value="water">ขวดน้ำ (PET)</option><option value="milk">ขวดนม</option><option value="glass">ขวดแก้ว</option>
-                <option value="parcel">กล่องพัสดุ</option><option value="food">กล่องใส่อาหาร</option>
+                <option value="parcel">กล่องพัสดุ</option><option value="food">กล่องใส่อาหาร</option><option value="bag">ถุงกระดาษก้นตั้ง</option>
               </select>
             </label>
             <label class="pk-bottle flex flex-col">Ø ขวด (mm)<input id="inp-pk-d" type="number" value="66" min="10" max="500" oninput="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 w-16" /></label>
-            <label class="pk-box hidden flex flex-col">ยาว (mm)<input id="inp-pk-l" type="number" value="250" min="10" max="1500" oninput="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 w-16" /></label>
-            <label class="pk-box hidden flex flex-col">กว้าง (mm)<input id="inp-pk-w" type="number" value="170" min="10" max="1500" oninput="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 w-16" /></label>
+            <label class="pk-box hidden flex flex-col"><span id="pk-l-txt">ยาว (mm)</span><input id="inp-pk-l" type="number" value="250" min="10" max="1500" oninput="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 w-16" /></label>
+            <label class="pk-box hidden flex flex-col"><span id="pk-w-txt">กว้าง (mm)</span><input id="inp-pk-w" type="number" value="170" min="10" max="1500" oninput="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 w-16" /></label>
             <label class="flex flex-col">สูง (mm)<input id="inp-pk-h" type="number" value="215" min="10" max="1000" oninput="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 w-16" /></label>
-            <label class="pk-bottle flex flex-col" title="ระยะจากก้นขวดถึงกึ่งกลางดวง">กลางดวงสูงจากฐาน<input id="inp-pk-pos" type="number" value="72" min="0" max="1000" oninput="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 w-20" /></label>
-            <label class="pk-box hidden flex flex-col">การติดดวง
+            <label class="pk-bottle pk-bagfront flex flex-col" title="ระยะจากก้นถึงกึ่งกลางดวง">กลางดวงสูงจากฐาน<input id="inp-pk-pos" type="number" value="72" min="0" max="1000" oninput="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 w-20" /></label>
+            <label class="pk-bag hidden flex flex-col">การติดดวง
+              <select id="inp-pk-bagmode" onchange="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 bg-slate-50">
+                <option value="over">คาดพับข้ามปากถุง</option><option value="front">แปะหน้าถุง</option>
+              </select>
+            </label>
+            <label class="pk-box-only hidden flex flex-col">การติดดวง
               <select id="inp-pk-mode" onchange="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 bg-slate-50">
                 <option value="top">แปะหน้าบน</option><option value="front">แปะด้านหน้า</option>
                 <option value="band_x">สายคาดตามขวาง</option><option value="band_z">สายคาดตามยาว</option>
@@ -957,7 +962,7 @@
     }
 
     // ---- Save / restore settings (browser only, artwork not saved) ----
-    const SAVE_IDS = ['inp-pk-type', 'inp-pk-d', 'inp-pk-l', 'inp-pk-w', 'inp-pk-h', 'inp-pk-pos', 'inp-pk-mode', 'inp-pk-color', 'inp-export-fmt', 'inp-proof-font', 'inp-proof-scale', 'inp-proof-paper', 'inp-proof-orient', 'inp-mo', 'inp-due', 'inp-jobcode', 'inp-po', 'inp-so', 'inp-paper-desc', 'inp-print-colors', 'inp-die-no', 'inp-note', 'inp-across', 'inp-web', 'inp-setup-m', 'inp-machine', 'inp-s-brand', 'inp-s-sub', 'inp-s-prod', 'inp-s-lot', 'inp-s-barcode', 'inp-s-color1', 'inp-s-color2', 'inp-s-top', 'inp-perf', 'inp-perf-every', 'inp-die-offset', 'inp-export-bg', 'inp-art-fit', 'inp-customer', 'inp-job', 'inp-maker', 'inp-material', 'inp-shape', 'inp-radius', 'inp-width', 'inp-height', 'inp-bleed', 'inp-safe',
+    const SAVE_IDS = ['inp-pk-bagmode', 'inp-pk-type', 'inp-pk-d', 'inp-pk-l', 'inp-pk-w', 'inp-pk-h', 'inp-pk-pos', 'inp-pk-mode', 'inp-pk-color', 'inp-export-fmt', 'inp-proof-font', 'inp-proof-scale', 'inp-proof-paper', 'inp-proof-orient', 'inp-mo', 'inp-due', 'inp-jobcode', 'inp-po', 'inp-so', 'inp-paper-desc', 'inp-print-colors', 'inp-die-no', 'inp-note', 'inp-across', 'inp-web', 'inp-setup-m', 'inp-machine', 'inp-s-brand', 'inp-s-sub', 'inp-s-prod', 'inp-s-lot', 'inp-s-barcode', 'inp-s-color1', 'inp-s-color2', 'inp-s-top', 'inp-perf', 'inp-perf-every', 'inp-die-offset', 'inp-export-bg', 'inp-art-fit', 'inp-customer', 'inp-job', 'inp-maker', 'inp-material', 'inp-shape', 'inp-radius', 'inp-width', 'inp-height', 'inp-bleed', 'inp-safe',
       'inp-gap', 'inp-margin', 'inp-roll-qty', 'inp-unwind', 'inp-max-od', 'inp-roll-order',
       'inp-cut-type', 'inp-grid-cols', 'inp-grid-rows', 'inp-sheet-w', 'inp-sheet-h', 'inp-sheet-side', 'inp-sheet-top', 'inp-sheet-bottom', 'inp-sheet-gapx', 'inp-sheet-gapy', 'inp-sheet-qty', 'inp-pack-wrap', 'inp-sheet-order'];
 
@@ -2393,7 +2398,8 @@
       milk:   { name: 'ขวดนม', kind: 'bottle', d: 72, h: 165, pos: 48, color: 'white', cap: 0x16a34a },
       glass:  { name: 'ขวดแก้ว', kind: 'bottle', d: 62, h: 230, pos: 60, color: 'amber', cap: 0xb8860b },
       parcel: { name: 'กล่องพัสดุ', kind: 'box', l: 250, w: 170, h: 90, mode: 'top', color: 'kraft' },
-      food:   { name: 'กล่องใส่อาหาร', kind: 'box', l: 170, w: 120, h: 55, mode: 'band_x', color: 'kraft' }
+      food:   { name: 'กล่องใส่อาหาร', kind: 'box', l: 170, w: 120, h: 55, mode: 'band_x', color: 'kraft' },
+      bag:    { name: 'ถุงกระดาษก้นตั้ง', kind: 'bag', l: 100, w: 60, h: 230, pos: 70, bagMode: 'over', color: 'kraft' }
     };
     const PACK_MATS = {
       clear: { color: 0xdbeafe, opacity: 0.28, rough: 0.05, env: 1.0 },
@@ -2411,14 +2417,15 @@
         d: num('inp-pk-d', p.d || 66, 10, 500), h: num('inp-pk-h', p.h, 10, 1000),
         l: num('inp-pk-l', p.l || 200, 10, 1500), w: num('inp-pk-w', p.w || 150, 10, 1500),
         pos: num('inp-pk-pos', p.pos || 100, 0, 1000),
-        mode: $('inp-pk-mode').value, color: $('inp-pk-color').value
+        mode: $('inp-pk-mode').value, bagMode: $('inp-pk-bagmode').value, color: $('inp-pk-color').value
       };
     }
 
     function onPackTypeChange() {
       const p = PACK_PRESETS[$('inp-pk-type').value];
       if (p.kind === 'bottle') { $('inp-pk-d').value = p.d; $('inp-pk-pos').value = p.pos; }
-      else { $('inp-pk-l').value = p.l; $('inp-pk-w').value = p.w; $('inp-pk-mode').value = p.mode; }
+      else { $('inp-pk-l').value = p.l; $('inp-pk-w').value = p.w; if (p.mode) $('inp-pk-mode').value = p.mode; }
+      if (p.kind === 'bag') { $('inp-pk-bagmode').value = p.bagMode; $('inp-pk-pos').value = p.pos; }
       $('inp-pk-h').value = p.h;
       $('inp-pk-color').value = p.color;
       lastFitRadius = 0;
@@ -2426,8 +2433,13 @@
     }
     function onPackChange() {
       const k = PACK_PRESETS[$('inp-pk-type').value].kind;
-      document.querySelectorAll('.pk-bottle').forEach(e => e.classList.toggle('hidden', k !== 'bottle'));
-      document.querySelectorAll('.pk-box').forEach(e => e.classList.toggle('hidden', k !== 'box'));
+      const bagFront = k === 'bag' && $('inp-pk-bagmode').value === 'front';
+      document.querySelectorAll('.pk-bottle').forEach(e => e.classList.toggle('hidden', !(k === 'bottle' || (bagFront && e.classList.contains('pk-bagfront')))));
+      document.querySelectorAll('.pk-box').forEach(e => e.classList.toggle('hidden', k === 'bottle'));
+      document.querySelectorAll('.pk-box-only').forEach(e => e.classList.toggle('hidden', k !== 'box'));
+      document.querySelectorAll('.pk-bag').forEach(e => e.classList.toggle('hidden', k !== 'bag'));
+      $('pk-l-txt').textContent = k === 'bag' ? 'หน้ากว้างถุง (mm)' : 'ยาว (mm)';
+      $('pk-w-txt').textContent = k === 'bag' ? 'ข้างถุง (mm)' : 'กว้าง (mm)';
       saveSettings();
       if (state.vizTab === 'pack') schedule3DRebuild();
     }
@@ -2609,9 +2621,94 @@
       return info;
     }
 
+    // ---- Paper bag (block bottom, top folded flat to a ridge) ----
+    function bagProfile(W, D, H) {
+      const Hs = H * 0.58; // body straight up to here, then front/back taper to the ridge
+      return { Hs, pts: [[-D / 2, 0], [-D / 2, Hs], [-0.8, H], [0.8, H], [D / 2, Hs], [D / 2, 0]] };
+    }
+    // Strip that follows a polyline in the (z, y) cross-section; u runs along the path from the first point
+    function pathStrip(pts, bw, L, sCenter, off = 0.4) {
+      const seg = [];
+      let tot = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [z0, y0] = pts[i], [z1, y1] = pts[i + 1], len = Math.hypot(z1 - z0, y1 - y0);
+        seg.push({ z0, y0, dz: (z1 - z0) / len, dy: (y1 - y0) / len, s0: tot, len }); tot += len;
+      }
+      const at = s => {
+        s = Math.max(0, Math.min(tot, s));
+        let g = seg.find(q => s <= q.s0 + q.len) || seg[seg.length - 1];
+        const t = s - g.s0;
+        return [g.z0 + g.dz * t - g.dy * off, g.y0 + g.dy * t + g.dz * off];
+      };
+      const a = sCenter - L / 2, b = sCenter + L / 2;
+      const ss = new Set([a, b]);
+      seg.forEach(q => [q.s0, q.s0 + q.len].forEach(v => { if (v > a && v < b) { ss.add(v - 0.01); ss.add(v + 0.01); } }));
+      for (let v = a; v < b; v += 3) ss.add(v);
+      const list = [...ss].sort((x, y) => x - y);
+      const pos = [], uv = [], idx = [];
+      list.forEach((s, i) => {
+        const [z, y] = at(s);
+        [-bw / 2, bw / 2].forEach((x, j) => { pos.push(x, y, z); uv.push((s - a) / L, j); });
+        if (i > 0) { const k = (i - 1) * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+      });
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      return { geo: g, total: tot };
+    }
+
+    function buildBag(pk) {
+      const W = pk.l, D = pk.w, H = pk.h;
+      const { Hs, pts } = bagProfile(W, D, H);
+      const shape = new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(z, y)));
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: W, bevelEnabled: false });
+      geo.rotateY(Math.PI / 2);
+      geo.translate(-W / 2, 0, 0);
+      const base = PACK_MATS[pk.color] || PACK_MATS.kraft;
+      const sideMat = packMaterial(pk.color);
+      sideMat.color.multiplyScalar(0.82); // gussets a little darker
+      const bag = new THREE.Mesh(geo, [sideMat, packMaterial(pk.color)]);
+      bag.castShadow = true; bag.receiveShadow = base.opacity >= 1;
+      modelGroup.add(bag);
+      // fold crease at the top
+      const crease = new THREE.Mesh(new THREE.BoxGeometry(W + 0.4, 1.2, 1.8), new THREE.MeshStandardMaterial({ color: base.color, roughness: 0.9 }));
+      crease.material.color.multiplyScalar(0.75);
+      crease.position.y = H - 0.4;
+      modelGroup.add(crease);
+
+      const Wl = state.width, Hl = state.height, info = [];
+      const slope = Math.hypot(D / 2 - 0.8, H - Hs);
+      if (pk.bagMode === 'over') {
+        const long = Math.max(Wl, Hl), bw = Math.min(Wl, Hl);
+        const rot = Hl > Wl ? -90 : 0;
+        const ridgeCenter = Hs + slope + 0.8;
+        const { geo: sg } = pathStrip(pts, bw, long, ridgeCenter);
+        const strip = new THREE.Mesh(sg, labelMaterial(long, bw, rot));
+        strip.castShadow = true;
+        modelGroup.add(strip);
+        const half = long / 2, toBottom = Hs + slope + 0.8;
+        const vert = d => d <= slope ? (d / slope) * (H - Hs) : (H - Hs) + (d - slope);
+        if (half > toBottom) info.push(`<b class="text-red-600">ดวงยาว ${long} mm เกินความสูงถุง — คาดเลยก้นถุงข้างละ ${fmt(half - toBottom, 1)} mm</b>`);
+        else info.push(`ดวงยาว ${long} mm คาดพับข้ามปากถุง ลงด้านหน้าและหลังข้างละ ${fmt(half, 0)} mm (ปลายดวงอยู่สูงจากก้นถุง ~${fmt(H - vert(half), 0)} mm) ✓`);
+        info.push(`หน้ากว้างดวง ${bw} mm / หน้ากว้างถุง ${W} mm` + (bw > W ? ' <b class="text-red-600">(ดวงกว้างกว่าถุง)</b>' : ` (เหลือขอบข้างละ ${fmt((W - bw) / 2, 1)} mm)`));
+        info.push('<span class="text-slate-500">ครึ่งบนของภาพ = ด้านหลังถุง (กลับหัว) • ครึ่งล่าง = ด้านหน้า</span>');
+      } else {
+        const lab = new THREE.Mesh(new THREE.PlaneGeometry(Wl, Hl), labelMaterial(Wl, Hl, 0));
+        const cy = Math.min(pk.pos, Hs - Hl / 2);
+        lab.position.set(0, Math.max(Hl / 2, cy), D / 2 + 0.3);
+        modelGroup.add(lab);
+        if (Wl > W) info.push(`<b class="text-red-600">ดวงกว้าง ${Wl} mm เกินหน้าถุง ${W} mm</b>`);
+        if (Hl > Hs) info.push(`<b class="text-red-600">ดวงสูง ${Hl} mm เกินช่วงหน้าถุงที่เรียบ (${fmt(Hs, 0)} mm จากก้น)</b>`);
+        if (Wl <= W && Hl <= Hs) info.push(`ดวง ${Wl} x ${Hl} mm บนหน้าถุง (ช่วงเรียบ ${W} x ${fmt(Hs, 0)} mm) ✓`);
+      }
+      return info;
+    }
+
     function buildPackagingScene() {
       const pk = readPack();
-      const info = pk.kind === 'bottle' ? buildBottle(pk) : buildBox(pk);
+      const info = pk.kind === 'bottle' ? buildBottle(pk) : pk.kind === 'bag' ? buildBag(pk) : buildBox(pk);
       $('pk-info').innerHTML = info.join('<br>');
       $('three-desc-text').textContent = `${pk.p.name} • ` + (pk.kind === 'bottle' ? `Ø${pk.d} x สูง ${pk.h} mm` : `${pk.l} x ${pk.w} x ${pk.h} mm`) + ` • ดวง ${state.width} x ${state.height} mm`;
     }
