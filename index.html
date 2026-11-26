@@ -392,6 +392,7 @@
               <button data-tab="finat" onclick="setVizTab('finat')" class="px-2.5 py-1 rounded-md">🔄 FINAT 8 แบบ</button>
               <button data-tab="dieline" onclick="setVizTab('dieline')" class="px-2.5 py-1 rounded-md">✂️ Die-line</button>
               <button data-tab="layout" onclick="setVizTab('layout')" class="px-2.5 py-1 rounded-md"><span id="tab-layout-text">▦ เรียงดวง</span></button>
+              <button data-tab="pack" onclick="setVizTab('pack')" class="px-2.5 py-1 rounded-md">🧴 บนบรรจุภัณฑ์</button>
             </div>
             <div class="flex gap-1">
             <div id="viz-3d-tools" class="flex gap-1">
@@ -409,6 +410,32 @@
             </div>
             <button onclick="toggleFullscreenViz()" class="bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 px-2 py-1 rounded-lg text-xs" title="ขยายเต็มหน้าจอ (กด Esc เพื่อออก)">⛶ เต็มจอ</button>
             </div>
+          </div>
+          <div id="pack-panel" class="hidden flex flex-wrap items-end gap-x-2 gap-y-1 px-2 py-1.5 border-b border-slate-200 bg-white text-xs text-slate-600">
+            <label class="flex flex-col">บรรจุภัณฑ์
+              <select id="inp-pk-type" onchange="onPackTypeChange()" class="border border-slate-300 rounded-md px-1.5 py-1 bg-slate-50">
+                <option value="water">ขวดน้ำ (PET)</option><option value="milk">ขวดนม</option><option value="glass">ขวดแก้ว</option>
+                <option value="parcel">กล่องพัสดุ</option><option value="food">กล่องใส่อาหาร</option>
+              </select>
+            </label>
+            <label class="pk-bottle flex flex-col">Ø ขวด (mm)<input id="inp-pk-d" type="number" value="66" min="10" max="500" oninput="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 w-16" /></label>
+            <label class="pk-box hidden flex flex-col">ยาว (mm)<input id="inp-pk-l" type="number" value="250" min="10" max="1500" oninput="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 w-16" /></label>
+            <label class="pk-box hidden flex flex-col">กว้าง (mm)<input id="inp-pk-w" type="number" value="170" min="10" max="1500" oninput="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 w-16" /></label>
+            <label class="flex flex-col">สูง (mm)<input id="inp-pk-h" type="number" value="215" min="10" max="1000" oninput="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 w-16" /></label>
+            <label class="pk-bottle flex flex-col" title="ระยะจากก้นขวดถึงกึ่งกลางดวง">กลางดวงสูงจากฐาน<input id="inp-pk-pos" type="number" value="72" min="0" max="1000" oninput="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 w-20" /></label>
+            <label class="pk-box hidden flex flex-col">การติดดวง
+              <select id="inp-pk-mode" onchange="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 bg-slate-50">
+                <option value="top">แปะหน้าบน</option><option value="front">แปะด้านหน้า</option>
+                <option value="band_x">สายคาดตามขวาง</option><option value="band_z">สายคาดตามยาว</option>
+              </select>
+            </label>
+            <label class="flex flex-col">สี / วัสดุ
+              <select id="inp-pk-color" onchange="onPackChange()" class="border border-slate-300 rounded-md px-1.5 py-1 bg-slate-50">
+                <option value="clear">ใส</option><option value="white">ขาว</option><option value="amber">ชา (อำพัน)</option>
+                <option value="green">เขียว</option><option value="kraft">คราฟท์</option><option value="black">ดำ</option>
+              </select>
+            </label>
+            <div id="pk-info" class="basis-full text-[11px] text-slate-600 leading-snug"></div>
           </div>
           <div id="three-container" class="w-full flex-1 min-h-[360px] cursor-grab active:cursor-grabbing"></div>
           <div id="view2d-container" class="hidden w-full flex-1 min-h-[360px] bg-white p-2 flex items-center justify-center">
@@ -869,6 +896,7 @@
       document.querySelectorAll('.sample-inp').forEach(el => el.addEventListener(el.type === 'checkbox' || el.type === 'color' ? 'input' : 'input', onSampleEdit));
       initThreeJS();
       setDragMode('rotate');
+      onPackChange();
       applyModeUI();
       applyLayout();
       updateSimulation();
@@ -929,7 +957,7 @@
     }
 
     // ---- Save / restore settings (browser only, artwork not saved) ----
-    const SAVE_IDS = ['inp-export-fmt', 'inp-proof-font', 'inp-proof-scale', 'inp-proof-paper', 'inp-proof-orient', 'inp-mo', 'inp-due', 'inp-jobcode', 'inp-po', 'inp-so', 'inp-paper-desc', 'inp-print-colors', 'inp-die-no', 'inp-note', 'inp-across', 'inp-web', 'inp-setup-m', 'inp-machine', 'inp-s-brand', 'inp-s-sub', 'inp-s-prod', 'inp-s-lot', 'inp-s-barcode', 'inp-s-color1', 'inp-s-color2', 'inp-s-top', 'inp-perf', 'inp-perf-every', 'inp-die-offset', 'inp-export-bg', 'inp-art-fit', 'inp-customer', 'inp-job', 'inp-maker', 'inp-material', 'inp-shape', 'inp-radius', 'inp-width', 'inp-height', 'inp-bleed', 'inp-safe',
+    const SAVE_IDS = ['inp-pk-type', 'inp-pk-d', 'inp-pk-l', 'inp-pk-w', 'inp-pk-h', 'inp-pk-pos', 'inp-pk-mode', 'inp-pk-color', 'inp-export-fmt', 'inp-proof-font', 'inp-proof-scale', 'inp-proof-paper', 'inp-proof-orient', 'inp-mo', 'inp-due', 'inp-jobcode', 'inp-po', 'inp-so', 'inp-paper-desc', 'inp-print-colors', 'inp-die-no', 'inp-note', 'inp-across', 'inp-web', 'inp-setup-m', 'inp-machine', 'inp-s-brand', 'inp-s-sub', 'inp-s-prod', 'inp-s-lot', 'inp-s-barcode', 'inp-s-color1', 'inp-s-color2', 'inp-s-top', 'inp-perf', 'inp-perf-every', 'inp-die-offset', 'inp-export-bg', 'inp-art-fit', 'inp-customer', 'inp-job', 'inp-maker', 'inp-material', 'inp-shape', 'inp-radius', 'inp-width', 'inp-height', 'inp-bleed', 'inp-safe',
       'inp-gap', 'inp-margin', 'inp-roll-qty', 'inp-unwind', 'inp-max-od', 'inp-roll-order',
       'inp-cut-type', 'inp-grid-cols', 'inp-grid-rows', 'inp-sheet-w', 'inp-sheet-h', 'inp-sheet-side', 'inp-sheet-top', 'inp-sheet-bottom', 'inp-sheet-gapx', 'inp-sheet-gapy', 'inp-sheet-qty', 'inp-pack-wrap', 'inp-sheet-order'];
 
@@ -1653,6 +1681,7 @@
           ? 'ลากซ้าย = เลื่อนภาพ • ลากขวา = หมุน • ลูกกลิ้ง = ซูมตรงจุดที่ชี้ • ลูกศรคีย์บอร์ด = เลื่อน'
           : 'ลากซ้าย = หมุน • ลากขวา (หรือ Shift+ลาก) = เลื่อนภาพ • ลูกกลิ้ง = ซูมตรงจุดที่ชี้ • ลูกศรคีย์บอร์ด = เลื่อน';
       },
+      get pack() { return VIZ_HINTS['3d']; },
       finat: 'คลิกที่ช่องเพื่อเลือกทิศทางการม้วนนั้น',
       dieline: 'ภาพขยายดวงเดี่ยว สัดส่วนจริง',
       layout: 'สัดส่วนจริง • ตัวเลขทุกตัวเป็นหน่วย mm'
@@ -1665,13 +1694,17 @@
         b.className = 'px-2.5 py-1 rounded-md ' + (b.dataset.tab === tab ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100') +
           (b.classList.contains('hidden') ? ' hidden' : '');
       });
-      const is3D = tab === '3d';
+      const is3D = tab === '3d' || tab === 'pack';
+      const was = setVizTab._prev;
+      setVizTab._prev = tab;
+      $('pack-panel').classList.toggle('hidden', tab !== 'pack');
+      if ((was === 'pack') !== (tab === 'pack') && was !== undefined && scene) { lastFitRadius = 0; if (tab === 'pack') onPackChange(); schedule3DRebuild(); }
       $('three-container').classList.toggle('hidden', !is3D);
       $('view2d-container').classList.toggle('hidden', is3D);
       $('viz-3d-tools').classList.toggle('hidden', !is3D);
       $('viz-hint').textContent = VIZ_HINTS[tab];
       if (is3D) setTimeout(onWindowResize, 30);
-      if (!skipDraw && calcResults && state.thickness) draw2DView();
+      if (!skipDraw && calcResults && state.thickness && !is3D) draw2DView();
     }
 
     function v2Defs() {
@@ -1698,7 +1731,7 @@
     }
 
     function draw2DView() {
-      if (state.vizTab === '3d') return;
+      if (state.vizTab === '3d' || state.vizTab === 'pack') return;
       const svg = $('view2d-svg');
       let body = '';
       if (state.vizTab === 'finat' && state.mode === 'roll') body = drawFinatChart();
@@ -2072,7 +2105,7 @@
       const size = box.getSize(new THREE.Vector3());
       const center = box.getCenter(new THREE.Vector3());
       const radius = Math.max(20, size.length() / 2);
-      const dir = state.mode === 'roll' ? new THREE.Vector3(0.3, 0.55, 1).normalize() : new THREE.Vector3(0.5, 0.75, 0.9).normalize();
+      const dir = state.vizTab === 'pack' ? new THREE.Vector3(0.35, 0.42, 1).normalize() : state.mode === 'roll' ? new THREE.Vector3(0.3, 0.55, 1).normalize() : new THREE.Vector3(0.5, 0.75, 0.9).normalize();
       // Tight fit: project the 8 box corners onto the camera axes and find the distance that frames them all
       const tanV = Math.tan(camera.fov * Math.PI / 360), tanH = tanV * camera.aspect;
       const fwd = dir.clone().negate();
@@ -2098,7 +2131,7 @@
       const sc = dirLight.shadow.camera;
       sc.left = -d; sc.right = d; sc.top = d; sc.bottom = -d; sc.near = 1; sc.far = d * 6;
       sc.updateProjectionMatrix();
-      if (state.mode === 'roll') {
+      if (state.mode === 'roll' || state.vizTab === 'pack') {
         // Roll labels stand vertically facing the viewer: key light comes from the front, a little above
         dirLight.position.set(center.x + d * 0.5, center.y + d * 0.9, center.z + d * 1.5);
         dirLight.intensity = 0.2;
@@ -2352,17 +2385,249 @@
       });
     }
 
+    // =========================================================================
+    // 10B. PACKAGING MOCKUPS (bottles & boxes)
+    // =========================================================================
+    const PACK_PRESETS = {
+      water:  { name: 'ขวดน้ำ (PET)', kind: 'bottle', d: 66, h: 215, pos: 72, color: 'clear', cap: 0x2563eb },
+      milk:   { name: 'ขวดนม', kind: 'bottle', d: 72, h: 165, pos: 48, color: 'white', cap: 0x16a34a },
+      glass:  { name: 'ขวดแก้ว', kind: 'bottle', d: 62, h: 230, pos: 60, color: 'amber', cap: 0xb8860b },
+      parcel: { name: 'กล่องพัสดุ', kind: 'box', l: 250, w: 170, h: 90, mode: 'top', color: 'kraft' },
+      food:   { name: 'กล่องใส่อาหาร', kind: 'box', l: 170, w: 120, h: 55, mode: 'band_x', color: 'kraft' }
+    };
+    const PACK_MATS = {
+      clear: { color: 0xdbeafe, opacity: 0.28, rough: 0.05, env: 1.0 },
+      white: { color: 0xf8fafc, opacity: 1, rough: 0.55, env: 0.3 },
+      amber: { color: 0x8a3c0a, opacity: 0.78, rough: 0.05, env: 1.0 },
+      green: { color: 0x14532d, opacity: 0.75, rough: 0.05, env: 1.0 },
+      kraft: { color: 0xc49a6c, opacity: 1, rough: 0.9, env: 0.2 },
+      black: { color: 0x1f2937, opacity: 1, rough: 0.45, env: 0.4 }
+    };
+
+    function readPack() {
+      const t = $('inp-pk-type').value, p = PACK_PRESETS[t];
+      return {
+        type: t, p, kind: p.kind,
+        d: num('inp-pk-d', p.d || 66, 10, 500), h: num('inp-pk-h', p.h, 10, 1000),
+        l: num('inp-pk-l', p.l || 200, 10, 1500), w: num('inp-pk-w', p.w || 150, 10, 1500),
+        pos: num('inp-pk-pos', p.pos || 100, 0, 1000),
+        mode: $('inp-pk-mode').value, color: $('inp-pk-color').value
+      };
+    }
+
+    function onPackTypeChange() {
+      const p = PACK_PRESETS[$('inp-pk-type').value];
+      if (p.kind === 'bottle') { $('inp-pk-d').value = p.d; $('inp-pk-pos').value = p.pos; }
+      else { $('inp-pk-l').value = p.l; $('inp-pk-w').value = p.w; $('inp-pk-mode').value = p.mode; }
+      $('inp-pk-h').value = p.h;
+      $('inp-pk-color').value = p.color;
+      lastFitRadius = 0;
+      onPackChange();
+    }
+    function onPackChange() {
+      const k = PACK_PRESETS[$('inp-pk-type').value].kind;
+      document.querySelectorAll('.pk-bottle').forEach(e => e.classList.toggle('hidden', k !== 'bottle'));
+      document.querySelectorAll('.pk-box').forEach(e => e.classList.toggle('hidden', k !== 'box'));
+      saveSettings();
+      if (state.vizTab === 'pack') schedule3DRebuild();
+    }
+
+    function packMaterial(colorKey, side = THREE.FrontSide) {
+      const m = PACK_MATS[colorKey] || PACK_MATS.white;
+      const mat = new THREE.MeshStandardMaterial({
+        color: m.color, roughness: m.rough, metalness: 0, side,
+        transparent: m.opacity < 1, opacity: m.opacity, depthWrite: m.opacity >= 1
+      });
+      mat.userData.env = m.env;
+      return mat;
+    }
+
+    // Shape mask (white = label) so rounded / oval / custom die-cuts show correctly on packaging
+    function labelMaskTexture(alongMM, acrossMM, rot) {
+      const s = texScale(Math.max(alongMM, acrossMM)) / 2;
+      const c = document.createElement('canvas');
+      c.width = Math.max(16, Math.round(alongMM * s)); c.height = Math.max(16, Math.round(acrossMM * s));
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#fff';
+      labelPath(ctx, 0, 0, c.width, c.height, state.radius * s, rot);
+      ctx.fill();
+      return new THREE.CanvasTexture(c);
+    }
+    function labelMaterial(alongMM, acrossMM, rot) {
+      return new THREE.MeshStandardMaterial({
+        map: createLabelTexture(alongMM, acrossMM, rot), alphaMap: labelMaskTexture(alongMM, acrossMM, rot),
+        alphaTest: 0.5, roughness: state.roughness, metalness: state.metalness, side: THREE.DoubleSide
+      });
+    }
+
+    // Bottle profiles: [radius, y] points; straight = label-safe body zone
+    function bottleProfile(type, R, H) {
+      const P = [], push = (r, y) => P.push(new THREE.Vector2(Math.max(0.01, r), y));
+      const shoulder = (y0, y1, r0, r1, n = 14) => { for (let i = 1; i <= n; i++) { const t = i / n; push(r1 + (r0 - r1) * Math.cos(t * Math.PI / 2), y0 + (y1 - y0) * t); } };
+      let straight, capFrom, capR;
+      if (type === 'water') {
+        push(0.01, 0); push(R * 0.82, 0); push(R * 0.96, H * 0.012); push(R, H * 0.04); push(R, H * 0.62);
+        shoulder(H * 0.62, H * 0.84, R, R * 0.33); push(R * 0.33, H * 0.885); push(R * 0.42, H * 0.89); push(R * 0.42, H * 0.897); push(R * 0.34, H * 0.9);
+        straight = [H * 0.04, H * 0.62]; capFrom = H * 0.9; capR = R * 0.37;
+      } else if (type === 'milk') {
+        push(0.01, 0); push(R * 0.86, 0); push(R, H * 0.03); push(R, H * 0.55);
+        shoulder(H * 0.55, H * 0.85, R, R * 0.47); push(R * 0.47, H * 0.88);
+        straight = [H * 0.03, H * 0.55]; capFrom = H * 0.88; capR = R * 0.52;
+      } else {
+        push(0.01, 0); push(R * 0.88, 0); push(R, H * 0.02); push(R, H * 0.5);
+        shoulder(H * 0.5, H * 0.7, R, R * 0.28); push(R * 0.28, H * 0.92); push(R * 0.33, H * 0.925); push(R * 0.33, H * 0.95);
+        straight = [H * 0.02, H * 0.5]; capFrom = H * 0.95; capR = R * 0.35;
+      }
+      return { P, straight, capFrom, capR };
+    }
+
+    function buildBottle(pk) {
+      const R = pk.d / 2, H = pk.h;
+      const prof = bottleProfile(pk.type, R, H);
+      const transparent = (PACK_MATS[pk.color] || {}).opacity < 1;
+      const body = new THREE.Mesh(new THREE.LatheGeometry(prof.P, 96), packMaterial(pk.color, transparent ? THREE.DoubleSide : THREE.FrontSide));
+      body.castShadow = true; body.receiveShadow = !transparent;
+      if (transparent) body.renderOrder = 2;
+      modelGroup.add(body);
+      // contents (water in clear PET, drink in glass)
+      if (transparent) {
+        const fillTop = pk.type === 'water' ? H * 0.78 : H * 0.6;
+        const inner = prof.P.filter(v => v.y <= fillTop).map(v => new THREE.Vector2(Math.max(0.01, v.x * 0.96), Math.max(0.6, v.y)));
+        inner.push(new THREE.Vector2(0.01, inner[inner.length - 1].y));
+        const liq = new THREE.Mesh(new THREE.LatheGeometry(inner, 64), new THREE.MeshStandardMaterial({
+          color: pk.type === 'water' ? 0xbfe3ff : 0x5b2a06, transparent: true, opacity: pk.type === 'water' ? 0.25 : 0.55, roughness: 0.1, depthWrite: false
+        }));
+        liq.renderOrder = 1;
+        modelGroup.add(liq);
+      }
+      // cap
+      const capH = H - prof.capFrom;
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(prof.capR, prof.capR, capH, 48), new THREE.MeshStandardMaterial({ color: pk.p.cap, roughness: pk.type === 'glass' ? 0.3 : 0.5, metalness: pk.type === 'glass' ? 0.7 : 0 }));
+      cap.position.y = prof.capFrom + capH / 2;
+      cap.castShadow = true;
+      modelGroup.add(cap);
+
+      // label wrapped on the body
+      const Wl = state.width, Hl = state.height;
+      const Rl = R + 0.3, C = 2 * Math.PI * Rl;
+      const theta = Math.min(2 * Math.PI, Wl / Rl);
+      const lab = new THREE.Mesh(new THREE.CylinderGeometry(Rl, Rl, Hl, 160, 1, true, -theta / 2, theta), labelMaterial(Wl, Hl, 0));
+      lab.position.y = pk.pos;
+      lab.renderOrder = 3;
+      modelGroup.add(lab);
+
+      const info = [];
+      const pct = Wl / C * 100;
+      if (Wl > C) info.push(`<b class="text-red-600">ดวงกว้าง ${Wl} mm เกินเส้นรอบวง ${fmt(C, 0)} mm → พันรอบแล้วทับกัน ${fmt(Wl - C, 1)} mm</b>`);
+      else info.push(`ดวงกว้าง ${Wl} mm / เส้นรอบวงขวด ${fmt(C, 0)} mm = พันได้ ${fmt(pct, 0)}% ของรอบ` + (pct > 92 ? ` <b class="text-amber-600">(ห่างกันแค่ ${fmt(C - Wl, 1)} mm)</b>` : ''));
+      const lo = pk.pos - Hl / 2, hi = pk.pos + Hl / 2;
+      if (lo < prof.straight[0] - 0.5 || hi > prof.straight[1] + 0.5) info.push(`<b class="text-red-600">ดวงสูง ${Hl} mm ล้ำช่วงตัวขวดที่ตรง (${fmt(prof.straight[0], 0)}–${fmt(prof.straight[1], 0)} mm จากฐาน) — ดวงจะย่น/ไม่แนบ</b>`);
+      else info.push(`ช่วงตัวขวดที่ตรง ${fmt(prof.straight[0], 0)}–${fmt(prof.straight[1], 0)} mm จากฐาน ✓`);
+      return info;
+    }
+
+    // Strip that wraps around a box cross-section (top → side → bottom → side)
+    function bandGeometry(A, H, L, bw, alongX) {
+      const P = 2 * (A + H), Lh = Math.min(L, P) / 2;
+      const seg = [[0, H, A / 2, H], [A / 2, H, A / 2, 0], [A / 2, 0, -A / 2, 0], [-A / 2, 0, -A / 2, H], [-A / 2, H, 0, H]];
+      const lens = [A / 2, H, A, H, A / 2];
+      const at = s => {
+        let u = ((s % P) + P) % P;
+        for (let i = 0; i < 5; i++) {
+          if (u <= lens[i] || i === 4) {
+            const [x0, y0, x1, y1] = seg[i], t = Math.min(1, u / lens[i]);
+            const nx = Math.sign(y0 - y1) || 0, ny = Math.sign(x1 - x0) || 0; // outward normal (clockwise path)
+            return [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, nx, ny];
+          }
+          u -= lens[i];
+        }
+      };
+      const corners = [A / 2, A / 2 + H, 1.5 * A + H, 1.5 * A + 2 * H];
+      const ss = new Set([-Lh, Lh]);
+      corners.forEach(c => [c, c - P].forEach(v => { if (v > -Lh && v < Lh) { ss.add(v - 0.01); ss.add(v + 0.01); } }));
+      for (let v = -Lh; v < Lh; v += 4) ss.add(v);
+      const list = [...ss].sort((a, b) => a - b);
+      const pos = [], uv = [], idx = [], off = 0.35;
+      list.forEach((s, i) => {
+        const [c, y, nc, ny] = at(s);
+        [-bw / 2, bw / 2].forEach((cr, j) => {
+          const cc = c + nc * off, yy = y + ny * off;
+          if (alongX) pos.push(cc, yy, -cr); else pos.push(cr, yy, cc);
+          uv.push((s + L / 2) / L, j);
+        });
+        if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      });
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.setIndex(idx);
+      g.computeVertexNormals();
+      return g;
+    }
+
+    function buildBox(pk) {
+      const L = pk.l, W = pk.w, H = pk.h;
+      const transparent = (PACK_MATS[pk.color] || {}).opacity < 1;
+      const box = new THREE.Mesh(new THREE.BoxGeometry(L, H, W), packMaterial(pk.color, transparent ? THREE.DoubleSide : THREE.FrontSide));
+      box.position.y = H / 2;
+      box.castShadow = true; box.receiveShadow = !transparent;
+      modelGroup.add(box);
+      if (pk.type === 'parcel' && pk.mode !== 'band_z') {
+        const tape = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(48, W * 0.4), L + 0.5), new THREE.MeshStandardMaterial({ color: 0xb08850, transparent: true, opacity: 0.55, roughness: 0.25 }));
+        tape.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+        tape.position.y = H + 0.1;
+        modelGroup.add(tape);
+      }
+      const Wl = state.width, Hl = state.height, info = [];
+      if (pk.mode === 'top' || pk.mode === 'front') {
+        const lab = new THREE.Mesh(new THREE.PlaneGeometry(Wl, Hl), labelMaterial(Wl, Hl, 0));
+        if (pk.mode === 'top') { lab.rotation.x = -Math.PI / 2; lab.position.y = H + 0.3; }
+        else { lab.position.set(0, H / 2, W / 2 + 0.3); }
+        modelGroup.add(lab);
+        const fw = L, fh = pk.mode === 'top' ? W : H;
+        if (Wl > fw || Hl > fh) info.push(`<b class="text-red-600">ดวง ${Wl} x ${Hl} mm ใหญ่กว่าหน้ากล่อง ${fw} x ${fh} mm</b>`);
+        else info.push(`ดวง ${Wl} x ${Hl} mm บนหน้ากล่อง ${fw} x ${fh} mm (เหลือขอบ ${fmt((fw - Wl) / 2, 1)} / ${fmt((fh - Hl) / 2, 1)} mm) ✓`);
+      } else {
+        const alongX = pk.mode === 'band_z';
+        const A = alongX ? L : W, other = alongX ? W : L;
+        const long = Math.max(Wl, Hl), bw = Math.min(Wl, Hl);
+        const rot = Hl > Wl ? -90 : 0; // label top points to the back of the box, text reads left→right from the front
+        const band = new THREE.Mesh(bandGeometry(A, H, long, bw, alongX), labelMaterial(long, bw, rot));
+        band.castShadow = true;
+        modelGroup.add(band);
+        const P = 2 * (A + H);
+        if (long >= P) info.push(`<b class="text-amber-600">สายคาดยาว ${long} mm ≥ รอบกล่อง ${fmt(P, 0)} mm → คาดรอบครบ ทับกัน ${fmt(long - P, 1)} mm</b>`);
+        else if (long < A) info.push(`<b class="text-red-600">สายคาดยาว ${long} mm สั้นกว่าหน้ากล่อง ${A} mm — ไม่ถึงขอบกล่อง</b>`);
+        else {
+          const down = (long - A) / 2;
+          if (down <= H) info.push(`สายคาดยาว ${long} mm คาดลงด้านข้าง ข้างละ ${fmt(down, 1)} mm (กล่องสูง ${H} mm) ✓`);
+          else info.push(`สายคาดยาว ${long} mm คาดลงข้างจนสุด แล้วอ้อมใต้กล่อง ข้างละ ${fmt(down - H, 1)} mm`);
+        }
+        info.push(`หน้ากว้างสาย ${bw} mm / ด้าน${alongX ? 'กว้าง' : 'ยาว'}กล่อง ${other} mm` + (bw > other ? ' <b class="text-red-600">(สายกว้างกว่ากล่อง)</b>' : ''));
+      }
+      return info;
+    }
+
+    function buildPackagingScene() {
+      const pk = readPack();
+      const info = pk.kind === 'bottle' ? buildBottle(pk) : buildBox(pk);
+      $('pk-info').innerHTML = info.join('<br>');
+      $('three-desc-text').textContent = `${pk.p.name} • ` + (pk.kind === 'bottle' ? `Ø${pk.d} x สูง ${pk.h} mm` : `${pk.l} x ${pk.w} x ${pk.h} mm`) + ` • ดวง ${state.width} x ${state.height} mm`;
+    }
+
     function rebuild3DScene() {
       rebuild3DMeshes();
       // Environment light: strong only for foil (metal), subtle for paper/film so colours are not washed out
       modelGroup.traverse(o => {
         const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
-        mats.forEach(m => { if ('envMapIntensity' in m) m.envMapIntensity = m.metalness > 0.4 ? 1.0 : 0.3; });
+        mats.forEach(m => { if ('envMapIntensity' in m) m.envMapIntensity = m.userData && m.userData.env !== undefined ? m.userData.env : (m.metalness > 0.4 ? 1.0 : 0.3); });
       });
     }
 
     function rebuild3DMeshes() {
       disposeGroup();
+      if (state.vizTab === 'pack') { buildPackagingScene(); return; }
       const isClear = state.materialKey === 'pp_clear';
 
       if (state.mode === 'roll') {
@@ -2531,7 +2796,7 @@
 
     // Save the current view (3D or 2D tab) as PNG or PDF
     async function export3DPNG() {
-      const is2D = state.vizTab !== '3d';
+      const is2D = state.vizTab !== '3d' && state.vizTab !== 'pack';
       const fmt = $('inp-export-fmt').value;
       const suffix = is2D ? '-' + state.vizTab : '';
       let url;
