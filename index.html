@@ -395,7 +395,20 @@
               <button data-tab="pack" onclick="setVizTab('pack')" class="px-2.5 py-1 rounded-md">🧴 บนบรรจุภัณฑ์</button>
             </div>
             <div class="flex gap-1">
-            <div id="viz-3d-tools" class="flex gap-1">
+            <div id="viz-3d-tools" class="flex flex-wrap gap-1 items-center">
+              <div id="roll3d-switch" class="hidden flex bg-white border border-slate-200 rounded-lg p-0.5 text-xs" title="งานพิมพ์หลายดวง/แถว: ดูม้วนส่งลูกค้า หรือม้วนก่อนสลิต">
+                <button id="btn-r3-delivery" onclick="setRoll3DView('delivery')" class="px-2 py-0.5 rounded-md">📦 ม้วนส่งลูกค้า</button>
+                <button id="btn-r3-press" onclick="setRoll3DView('press')" class="px-2 py-0.5 rounded-md">🏭 ก่อนสลิต</button>
+              </div>
+              <label class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-1.5 py-0.5 text-xs text-slate-700" title="ปรับความสว่างของภาพ 3D (ลดลงถ้าดวงสีขาวดูไม่ออก)">💡
+                <input type="range" id="inp-light" min="0.5" max="1.3" step="0.05" value="1" oninput="applyViewLook(true)" class="w-16 accent-blue-600" />
+              </label>
+              <label class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-1.5 py-1 text-xs text-slate-700 cursor-pointer" title="วาดเส้นขอบไดคัทรอบดวง ช่วยให้เห็นดวงเปล่า/ดวงสีขาวชัดขึ้น">
+                <input type="checkbox" id="inp-outline" checked onchange="applyViewLook(true, true)" class="accent-blue-600" /> เส้นขอบดวง
+              </label>
+              <label class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-1.5 py-1 text-xs text-slate-700 cursor-pointer" title="พื้นหลังสีเข้ม ช่วยให้ดวงสีขาวเด่นขึ้น">
+                <input type="checkbox" id="inp-darkbg" onchange="applyViewLook(true)" class="accent-blue-600" /> 🌗 พื้นเข้ม
+              </label>
               <select id="inp-export-bg" onchange="saveSettings()" title="พื้นหลังของภาพตอนกดบันทึกภาพ" class="bg-white border border-slate-200 text-slate-700 px-1.5 py-1 rounded-lg text-xs outline-none">
                 <option value="white">บันทึก: พื้นขาว</option>
                 <option value="transparent">บันทึก: พื้นใส (PNG)</option>
@@ -900,6 +913,7 @@
       if (!$('inp-s-lot').value) $('inp-s-lot').value = 'LOT: VP-2569-089 | MFG: ' + thaiDate();
       document.querySelectorAll('.sample-inp').forEach(el => el.addEventListener(el.type === 'checkbox' || el.type === 'color' ? 'input' : 'input', onSampleEdit));
       initThreeJS();
+      applyViewLook();
       setDragMode('rotate');
       onPackChange();
       applyModeUI();
@@ -962,7 +976,7 @@
     }
 
     // ---- Save / restore settings (browser only, artwork not saved) ----
-    const SAVE_IDS = ['inp-pk-bagmode', 'inp-pk-type', 'inp-pk-d', 'inp-pk-l', 'inp-pk-w', 'inp-pk-h', 'inp-pk-pos', 'inp-pk-mode', 'inp-pk-color', 'inp-export-fmt', 'inp-proof-font', 'inp-proof-scale', 'inp-proof-paper', 'inp-proof-orient', 'inp-mo', 'inp-due', 'inp-jobcode', 'inp-po', 'inp-so', 'inp-paper-desc', 'inp-print-colors', 'inp-die-no', 'inp-note', 'inp-across', 'inp-web', 'inp-setup-m', 'inp-machine', 'inp-s-brand', 'inp-s-sub', 'inp-s-prod', 'inp-s-lot', 'inp-s-barcode', 'inp-s-color1', 'inp-s-color2', 'inp-s-top', 'inp-perf', 'inp-perf-every', 'inp-die-offset', 'inp-export-bg', 'inp-art-fit', 'inp-customer', 'inp-job', 'inp-maker', 'inp-material', 'inp-shape', 'inp-radius', 'inp-width', 'inp-height', 'inp-bleed', 'inp-safe',
+    const SAVE_IDS = ['inp-light', 'inp-outline', 'inp-darkbg', 'inp-pk-bagmode', 'inp-pk-type', 'inp-pk-d', 'inp-pk-l', 'inp-pk-w', 'inp-pk-h', 'inp-pk-pos', 'inp-pk-mode', 'inp-pk-color', 'inp-export-fmt', 'inp-proof-font', 'inp-proof-scale', 'inp-proof-paper', 'inp-proof-orient', 'inp-mo', 'inp-due', 'inp-jobcode', 'inp-po', 'inp-so', 'inp-paper-desc', 'inp-print-colors', 'inp-die-no', 'inp-note', 'inp-across', 'inp-web', 'inp-setup-m', 'inp-machine', 'inp-s-brand', 'inp-s-sub', 'inp-s-prod', 'inp-s-lot', 'inp-s-barcode', 'inp-s-color1', 'inp-s-color2', 'inp-s-top', 'inp-perf', 'inp-perf-every', 'inp-die-offset', 'inp-export-bg', 'inp-art-fit', 'inp-customer', 'inp-job', 'inp-maker', 'inp-material', 'inp-shape', 'inp-radius', 'inp-width', 'inp-height', 'inp-bleed', 'inp-safe',
       'inp-gap', 'inp-margin', 'inp-roll-qty', 'inp-unwind', 'inp-max-od', 'inp-roll-order',
       'inp-cut-type', 'inp-grid-cols', 'inp-grid-rows', 'inp-sheet-w', 'inp-sheet-h', 'inp-sheet-side', 'inp-sheet-top', 'inp-sheet-bottom', 'inp-sheet-gapx', 'inp-sheet-gapy', 'inp-sheet-qty', 'inp-pack-wrap', 'inp-sheet-order'];
 
@@ -1476,6 +1490,7 @@
       $('sidebar-warn').innerHTML = (r.warns || []).map(w => '⚠ ' + esc(w)).join('<br>');
       draw2DBlueprintSVG();
       draw2DView();
+      updateRoll3DSwitch();
     }
 
     function extraPORows(row) {
@@ -1875,8 +1890,79 @@
     }
 
     // ---------- Full-width roll layout ----------
+    // ---------- Press layout: N labels across the web, before slitting into delivery rolls ----------
+    function layoutSwitchSVG() {
+      return `<g style="cursor:pointer" onclick="state.layoutView='delivery'; draw2DView()"><rect x="610" y="34" width="180" height="22" rx="11" fill="#eff6ff" stroke="#93c5fd"/><text x="700" y="49" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1d4ed8">ดูม้วนส่งลูกค้า (หลังสลิต) ›</text></g>`;
+    }
+    function layoutSwitchBackSVG() {
+      return `<g style="cursor:pointer" onclick="state.layoutView='press'; draw2DView()"><rect x="610" y="34" width="180" height="22" rx="11" fill="#eff6ff" stroke="#93c5fd"/><text x="700" y="49" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1d4ed8">‹ ดูบนเครื่องพิมพ์ (${calcResults.across} ดวง/แถว)</text></g>`;
+    }
+    function drawPressLayout() {
+      const r = calcResults, N = r.across;
+      const lanesW = N * r.linerWidth;
+      const web = Math.max(r.web, lanesW);
+      const trim = (web - lanesW) / 2;
+      const avW = 640, avH = 270;
+      const s = Math.min(avH / web, avW / (2 * r.pitch));
+      const n = Math.max(2, Math.min(24, Math.floor(avW / (r.pitch * s))));
+      const stripW = n * r.pitch * s, stripH = web * s;
+      const sx = 60 + (avW - stripW) / 2, sy = 66 + (avH - stripH) / 2;
+      const lw = r.alongWebDim * s, lh = r.acrossWebDim * s;
+      state.radiusPx = state.radius * s;
+      const rot = artRotation(state.unwind, false);
+      const drawArt = n * N <= 30;
+      let out = `<text x="400" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e293b">บนเครื่องพิมพ์ (ก่อนสลิต): ${N} ดวง/แถว • หน้ากว้าง Web ${fmt(web, 0)} mm → สลิตเป็น ${N} ม้วน</text>
+        <rect x="${sx}" y="${sy}" width="${stripW}" height="${stripH}" fill="${state.linerColor}" stroke="#94a3b8" stroke-width="1.2" />`;
+      if (trim > 0.05) {
+        out += `<rect x="${sx}" y="${sy}" width="${stripW}" height="${trim * s}" fill="url(#v-hatch)" opacity="0.8" />
+          <rect x="${sx}" y="${sy + stripH - trim * s}" width="${stripW}" height="${trim * s}" fill="url(#v-hatch)" opacity="0.8" />`;
+      }
+      for (let k = 0; k < N; k++) {
+        const laneY = sy + (trim + k * r.linerWidth) * s;
+        for (let i = 0; i < n; i++) {
+          const lx = sx + (state.gap * s) / 2 + i * r.pitch * s, ly = laneY + state.margin * s;
+          out += drawArt ? svgLabelArt(`v-pr-${k}-${i}`, lx, ly, lw, lh, rot, state.width * s, state.height * s)
+            : shapeEl(lx, ly, lw, lh, state.radiusPx, `fill="${state.faceColor}" stroke="#334155" stroke-width="0.8"`, undefined, rot);
+        }
+        out += `<text x="${sx + stripW + 8}" y="${laneY + r.linerWidth * s / 2 + 4}" font-size="10" font-weight="bold" fill="#475569">ม้วนที่ ${k + 1}</text>`;
+      }
+      // slit lines (between lanes and where the edge trim is cut off)
+      for (let k = 0; k <= N; k++) {
+        if ((k === 0 || k === N) && trim <= 0.05) continue;
+        const y = sy + (trim + k * r.linerWidth) * s;
+        out += `<line x1="${sx - 10}" y1="${y}" x2="${sx + stripW + 4}" y2="${y}" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="6,3" />`;
+      }
+      for (let j = 0; j <= n; j++) {
+        if (!perfAtGap(j)) continue;
+        const gx = sx + j * r.pitch * s;
+        out += `<line x1="${gx}" y1="${sy + trim * s}" x2="${gx}" y2="${sy + stripH - trim * s}" stroke="#334155" stroke-width="1.2" stroke-dasharray="3,2" />`;
+      }
+      out += dimV(sx - 18, sy, sy + stripH, `Web ${fmt(web, 0)}`, '#1d4ed8', 'v-arrow', false, 10);
+      out += dimH(sx, sx + r.pitch * s, sy + stripH + 16, `Pitch ${fmt(r.pitch, 1)}`, '#7c3aed', 'v-arrow', true, 10);
+      out += `<line x1="${sx + stripW - 90}" y1="${sy - 12}" x2="${sx + stripW}" y2="${sy - 12}" stroke="#059669" stroke-width="2" marker-end="url(#v-arrow-g)" />
+        <text x="${sx + stripW - 96}" y="${sy - 8}" text-anchor="end" font-size="10" font-weight="bold" fill="#047857">ทิศทางเดินกระดาษ</text>`;
+
+      const info = [
+        ['ดวง/แถว (บนเครื่อง)', `${N} ดวง → ได้ ${N} ม้วนต่อการพิมพ์ 1 รอบ`],
+        ['หน้ากว้าง Web', `${fmt(web, 0)} mm` + (r.web < lanesW ? ' (ปรับขึ้นให้พอดีจำนวนแถว)' : '')],
+        ['หน้าม้วนส่ง (หลังสลิต)', `${fmt(r.linerWidth, 1)} mm x ${N} ม้วน = ${fmt(lanesW, 1)} mm`],
+        ['เศษขอบ (ตัดทิ้ง)', trim > 0.05 ? `ข้างละ ${fmt(trim, 1)} mm (รวม ${fmt(trim * 2, 1)} mm)` : 'ไม่มี (ใช้หน้ากว้างเต็ม)'],
+        ['กระดาษที่ต้องใช้', `${fmt(r.paperMeters, 2)} ม.` + (r.setupM ? ` (รวมตั้งเครื่อง ${fmt(r.setupM, 0)} ม.)` : '')],
+        ['ปรุระหว่างดวง', perfText()]
+      ];
+      out += `<rect x="60" y="372" width="690" height="${20 + Math.ceil(info.length / 2) * 30}" rx="8" fill="#f8fafc" stroke="#e2e8f0" />`;
+      info.forEach(([k, v], i) => {
+        const xx = 76 + (i % 2) * 345, yy = 396 + Math.floor(i / 2) * 30;
+        out += `<text x="${xx}" y="${yy}" font-size="11" fill="#64748b">${k}</text><text x="${xx + 128}" y="${yy}" font-size="11.5" font-weight="bold" fill="#1e293b">${v}</text>`;
+      });
+      out += `<g font-size="10" fill="#475569"><line x1="560" y1="${372 + 20 + Math.ceil(info.length / 2) * 30 + 14}" x2="582" y2="${372 + 20 + Math.ceil(info.length / 2) * 30 + 14}" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="6,3"/>
+        <text x="588" y="${372 + 20 + Math.ceil(info.length / 2) * 30 + 18}">เส้นสลิต (มีดตัดแบ่งม้วน)</text></g>`;
+      return out;
+    }
+
     function drawRollLayout() {
       const r = calcResults;
+      if (r.across > 1 && state.layoutView !== 'delivery') return drawPressLayout() + layoutSwitchSVG();
       const avW = 690, avH = 230;
       let s = Math.min(avH / r.linerWidth, avW / (2 * r.pitch));
       const n = Math.max(2, Math.min(30, Math.floor(avW / (r.pitch * s))));
@@ -1921,6 +2007,7 @@
         out += `<text x="${xx}" y="${yy}" font-size="11" fill="#64748b">${k}</text><text x="${xx + 120}" y="${yy}" font-size="12" font-weight="bold" fill="#1e293b">${v}</text>`;
       });
       if (n < Math.floor(perM)) out += `<text x="400" y="${sy + stripH + 72}" text-anchor="middle" font-size="10" fill="#64748b">แสดง ${n} ดวงแรกของม้วน</text>`;
+      if (calcResults.across > 1) out += layoutSwitchBackSVG();
       return out;
     }
 
@@ -2022,7 +2109,8 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       // No filmic tone mapping: it desaturates and lightens artwork colours. Keep printed colours true.
-      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.toneMapping = THREE.LinearToneMapping; // exposure 1 = true colours; the 💡 slider adjusts it
+      renderer.toneMappingExposure = 1;
       container.appendChild(renderer.domElement);
 
       // Soft studio environment so foil / glossy materials reflect light realistically
@@ -2194,6 +2282,36 @@
       camera.position.add(shift);
     }
 
+    // ---- View look: brightness, die-line outline, dark background ----
+    function applyViewLook(save, rebuild) {
+      if (!renderer) return;
+      renderer.toneMappingExposure = parseFloat($('inp-light').value) || 1;
+      const dark = $('inp-darkbg').checked;
+      scene.background = new THREE.Color(dark ? 0x334155 : 0xeef2f6);
+      if (gridHelper) {
+        scene.remove(gridHelper); gridHelper.geometry.dispose(); gridHelper.material.dispose();
+        gridHelper = new THREE.GridHelper(1200, 60, dark ? 0x64748b : 0xcbd5e1, dark ? 0x475569 : 0xe2e8f0);
+        gridHelper.position.y = -0.05;
+        scene.add(gridHelper);
+      }
+      if (save) saveSettings();
+      if (rebuild) schedule3DRebuild();
+    }
+
+    function setRoll3DView(v) {
+      state.roll3DView = v;
+      lastFitRadius = 0;
+      updateRoll3DSwitch();
+      schedule3DRebuild();
+    }
+    function updateRoll3DSwitch() {
+      const show = state.mode === 'roll' && calcResults && calcResults.across > 1;
+      $('roll3d-switch').classList.toggle('hidden', !show);
+      const press = state.roll3DView === 'press';
+      $('btn-r3-delivery').className = 'px-2 py-0.5 rounded-md ' + (!press ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100');
+      $('btn-r3-press').className = 'px-2 py-0.5 rounded-md ' + (press ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100');
+    }
+
     function toggleAutoRotate() {
       controls.autoRotate = !controls.autoRotate;
       $('btn-autorotate').classList.toggle('!bg-blue-600', controls.autoRotate);
@@ -2225,38 +2343,62 @@
       ctx.fillStyle = state.faceColor;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       drawArtInBox(ctx, canvas.width / 2, canvas.height / 2, state.width * s, state.height * s, rot);
+      if (outlineOn()) {
+        labelPath(ctx, 0, 0, canvas.width, canvas.height, state.radius * s, rot);
+        ctx.strokeStyle = 'rgba(30,41,59,0.55)';
+        ctx.lineWidth = Math.max(3, 0.7 * s); // half of it falls inside the die shape
+        ctx.stroke();
+      }
       const tex = new THREE.CanvasTexture(canvas);
       tex.anisotropy = maxAniso();
       return tex;
     }
+    function outlineOn() { const el = $('inp-outline'); return !el || el.checked; }
 
     // One pitch of the web (liner + label) for wrapping around the outer surface of the roll
     // One repeat of the web (N labels when perforating every N labels) for wrapping around the roll
     function wrapRepeatCount() { return state.perf ? Math.min(state.perfEvery, 12) : 1; }
-    function createRollWrapTexture(r, rot) {
+    function createRollWrapTexture(r, rot, web = null) {
       const N = wrapRepeatCount();
-      const s = texScale(Math.max(r.linerWidth, r.pitch * N));
+      const L = web ? web.lanes : 1, H = web ? web.width : r.linerWidth, trim = web ? web.trim : 0;
+      const s = texScale(Math.max(H, r.pitch * N));
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(8, Math.round(r.pitch * N * s));
-      canvas.height = Math.max(8, Math.round(r.linerWidth * s));
+      canvas.height = Math.max(8, Math.round(H * s));
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = state.linerColor;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      for (let k = 0; k < N; k++) {
-        const x = (state.gap / 2 + k * r.pitch) * s, y = state.margin * s, w = r.alongWebDim * s, h = r.acrossWebDim * s;
+      for (let lane = 0; lane < L; lane++) for (let k = 0; k < N; k++) {
+        const x = (state.gap / 2 + k * r.pitch) * s, y = (trim + lane * r.linerWidth + state.margin) * s, w = r.alongWebDim * s, h = r.acrossWebDim * s;
         ctx.save();
         labelPath(ctx, x, y, w, h, state.radius * s, rot);
         ctx.fillStyle = state.faceColor; ctx.fill(); ctx.clip();
         drawArtInBox(ctx, x + w / 2, y + h / 2, state.width * s, state.height * s, rot);
         ctx.restore();
         labelPath(ctx, x, y, w, h, state.radius * s, rot);
-        ctx.strokeStyle = 'rgba(15,23,42,0.25)'; ctx.lineWidth = 1.5; ctx.stroke();
+        if (outlineOn()) { ctx.strokeStyle = 'rgba(30,41,59,0.55)'; ctx.lineWidth = Math.max(2, 0.35 * s); }
+        else { ctx.strokeStyle = 'rgba(15,23,42,0.18)'; ctx.lineWidth = 1.5; }
+        ctx.stroke();
       }
       if (state.perf) {
         ctx.strokeStyle = 'rgba(30,41,59,0.8)';
         ctx.lineWidth = Math.max(1.5, 0.35 * s);
         ctx.setLineDash([2 * s, 1 * s]);
-        [0, canvas.width].forEach(px => { ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, canvas.height); ctx.stroke(); });
+        [0, canvas.width].forEach(px => { ctx.beginPath(); ctx.moveTo(px, trim * s); ctx.lineTo(px, canvas.height - trim * s); ctx.stroke(); });
+        ctx.setLineDash([]);
+      }
+      if (web) {
+        // trimmed edges + slit lines
+        if (trim > 0.05) {
+          ctx.fillStyle = 'rgba(236,72,153,0.18)';
+          ctx.fillRect(0, 0, canvas.width, trim * s); ctx.fillRect(0, canvas.height - trim * s, canvas.width, trim * s);
+        }
+        ctx.strokeStyle = 'rgba(220,38,38,0.9)'; ctx.lineWidth = Math.max(2, 0.4 * s); ctx.setLineDash([4 * s, 2 * s]);
+        for (let k = 0; k <= L; k++) {
+          if ((k === 0 || k === L) && trim <= 0.05) continue;
+          const y = (trim + k * r.linerWidth) * s;
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
         ctx.setLineDash([]);
       }
       const tex = new THREE.CanvasTexture(canvas);
@@ -2732,9 +2874,15 @@
         const outerR = r.rollOD / 2;
         const coreOuterR = r.coreOD / 2;
         const coreInnerR = state.coreID / 2;
-        const H = r.linerWidth;
+        const press = state.roll3DView === 'press' && r.across > 1;
+        const lanes = press ? r.across : 1;
+        const H = press ? Math.max(r.web, lanes * r.linerWidth) : r.linerWidth;
+        const trim = press ? (H - lanes * r.linerWidth) / 2 : 0;
+        const laneCenter = k => trim + (k + 0.5) * r.linerWidth;
         const isInward = state.unwind >= 5;
-        $('three-desc-text').textContent = `ม้วน Ø${fmt(r.rollOD, 0)} x กว้าง ${fmt(H, 0)} mm • ${isInward ? 'ม้วนเข้าใน: หน้าดวงหันเข้าแกน' : 'ม้วนออกนอก: เห็นดวงรอบม้วน'}`;
+        $('three-desc-text').textContent = press
+          ? `ม้วนก่อนสลิต Ø${fmt(r.rollOD, 0)} x หน้ากว้าง Web ${fmt(H, 0)} mm • ${lanes} ดวง/แถว → สลิตเป็น ${lanes} ม้วน (เส้นแดง = แนวสลิต)`
+          : `ม้วน Ø${fmt(r.rollOD, 0)} x กว้าง ${fmt(H, 0)} mm • ${isInward ? 'ม้วนเข้าใน: หน้าดวงหันเข้าแกน' : 'ม้วนออกนอก: เห็นดวงรอบม้วน'}`;
 
         // 1. Core tube
         const coreShape = new THREE.Shape();
@@ -2752,7 +2900,7 @@
         // 2. Wound body: outer cylinder + ring caps
         let outerMat;
         if (!isInward) {
-          const wrapTex = createRollWrapTexture(r, artRotation(state.unwind, false));
+          const wrapTex = createRollWrapTexture(r, artRotation(state.unwind, false), press ? { lanes, width: H, trim } : null);
           wrapTex.repeat.set(Math.max(1, Math.round((2 * Math.PI * outerR) / (r.pitch * wrapRepeatCount()))), 1);
           outerMat = new THREE.MeshStandardMaterial({ map: wrapTex, roughness: state.roughness, metalness: state.metalness * 0.6 });
         } else {
@@ -2793,19 +2941,41 @@
         const stickerTex = createLabelTexture(r.alongWebDim, r.acrossWebDim, artRotation(state.unwind, isInward));
         const faceMat = new THREE.MeshStandardMaterial({ map: stickerTex, roughness: state.roughness, metalness: state.metalness,
           transparent: isClear, opacity: isClear ? 0.85 : 1 });
-        const edgeMat = new THREE.MeshStandardMaterial({ color: state.faceColor, roughness: 0.6 });
+        const edgeMat = new THREE.MeshStandardMaterial({ color: outlineOn() ? 0x64748b : state.faceColor, roughness: 0.6 });
         const stickerGeo = new THREE.ExtrudeGeometry(
           createStickerShape(r.alongWebDim, r.acrossWebDim, state.radius, state.shape === 'oval', artRotation(state.unwind, isInward)),
           { depth: 0.25, bevelEnabled: false, curveSegments: 24 });
         normalizeCapUVs(stickerGeo, r.alongWebDim, r.acrossWebDim);
 
-        for (let i = 0; i < numTail; i++) {
+        for (let lane = 0; lane < lanes; lane++) for (let i = 0; i < numTail; i++) {
           const m = new THREE.Mesh(stickerGeo, [faceMat, edgeMat]);
           const posX = r.pitch / 2 + i * r.pitch;
-          if (isInward) { m.position.set(posX, H / 2, exitZ - 0.16); m.rotation.y = Math.PI; }
-          else m.position.set(posX, H / 2, exitZ + 0.16);
+          // canvas/texture lane 0 is at the top of the web, so count lanes from the top
+          const y = H - laneCenter(lane);
+          if (isInward) { m.position.set(posX, y, exitZ - 0.16); m.rotation.y = Math.PI; }
+          else m.position.set(posX, y, exitZ + 0.16);
           m.castShadow = true;
           modelGroup.add(m);
+        }
+        if (press) {
+          // slit lines along the tail (both faces) and pink trimmed edges
+          const slitMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
+          const dGeo = new THREE.BoxGeometry(4, 0.5, 0.04);
+          for (let k = 0; k <= lanes; k++) {
+            if ((k === 0 || k === lanes) && trim <= 0.05) continue;
+            const y = H - (trim + k * r.linerWidth);
+            for (let x = 2; x < tailLength; x += 6) [exitZ + 0.18, exitZ - 0.18].forEach(z => {
+              const d = new THREE.Mesh(dGeo, slitMat); d.position.set(x, y, z); modelGroup.add(d);
+            });
+          }
+          if (trim > 0.05) {
+            const tMat = new THREE.MeshBasicMaterial({ color: 0xec4899, transparent: true, opacity: 0.25, depthWrite: false });
+            [trim / 2, H - trim / 2].forEach(y => {
+              const t = new THREE.Mesh(new THREE.PlaneGeometry(tailLength, trim), tMat);
+              t.position.set(tailLength / 2, y, exitZ + 0.17);
+              modelGroup.add(t);
+            });
+          }
         }
         // Perforation lines across the web in the gaps (shown on both sides of the liner)
         if (state.perf) {
@@ -2816,7 +2986,7 @@
             if (!perfAtGap(j)) continue;
             const gx = j * r.pitch;
             if (gx > tailLength) continue;
-            for (let yy = dashLen / 2; yy < H; yy += dashLen + dashGap) {
+            for (let yy = trim + dashLen / 2; yy < H - trim; yy += dashLen + dashGap) {
               [exitZ + 0.17, exitZ - 0.17].forEach(z => {
                 const d = new THREE.Mesh(dashGeo, dashMat);
                 d.position.set(gx, yy, z);
