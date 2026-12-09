@@ -227,6 +227,9 @@
         <div class="grid grid-cols-2 gap-1.5">
           <div><label class="lbl">ระยะห่างดวง Gap (mm)</label><input type="number" id="inp-gap" value="3" min="0" max="50" step="0.5" oninput="updateSimulation()" class="inp" /></div>
           <div><label class="lbl">ขอบซ้าย-ขวา Liner (mm)</label><input type="number" id="inp-margin" value="2" min="0" max="30" step="0.5" oninput="updateSimulation()" class="inp" /></div>
+          <div><label class="lbl" title="จำนวนดวงเรียงขวางในม้วนที่ส่งลูกค้า (สลิตกี่ดวงต่อม้วน)">ดวงต่อแถว (ม้วนส่ง)</label>
+            <select id="inp-roll-across" onchange="updateSimulation()" class="inp"><option value="1">1 ดวง</option><option value="2">2 ดวง</option><option value="3">3 ดวง</option><option value="4">4 ดวง</option><option value="5">5 ดวง</option><option value="6">6 ดวง</option></select></div>
+          <div id="gap-across-wrap"><label class="lbl" title="ระยะห่างระหว่างดวงที่เรียงขวางกัน">ช่องไฟแนวขวาง (mm)</label><input type="number" id="inp-gap-across" value="3" min="0" max="50" step="0.5" oninput="updateSimulation()" class="inp" /></div>
         </div>
         <div>
           <div class="flex justify-between items-center mb-0.5">
@@ -979,7 +982,7 @@
     }
 
     // ---- Save / restore settings (browser only, artwork not saved) ----
-    const SAVE_IDS = ['inp-light', 'inp-outline', 'inp-darkbg', 'inp-pk-bagmode', 'inp-pk-type', 'inp-pk-d', 'inp-pk-l', 'inp-pk-w', 'inp-pk-h', 'inp-pk-pos', 'inp-pk-mode', 'inp-pk-color', 'inp-export-fmt', 'inp-proof-font', 'inp-proof-scale', 'inp-proof-paper', 'inp-proof-orient', 'inp-mo', 'inp-due', 'inp-jobcode', 'inp-po', 'inp-so', 'inp-paper-desc', 'inp-print-colors', 'inp-die-no', 'inp-note', 'inp-across', 'inp-web', 'inp-setup-m', 'inp-machine', 'inp-s-brand', 'inp-s-sub', 'inp-s-prod', 'inp-s-lot', 'inp-s-barcode', 'inp-s-color1', 'inp-s-color2', 'inp-s-top', 'inp-perf', 'inp-perf-every', 'inp-die-offset', 'inp-export-bg', 'inp-art-fit', 'inp-customer', 'inp-job', 'inp-maker', 'inp-material', 'inp-shape', 'inp-radius', 'inp-width', 'inp-height', 'inp-bleed', 'inp-safe',
+    const SAVE_IDS = ['inp-roll-across', 'inp-gap-across', 'inp-light', 'inp-outline', 'inp-darkbg', 'inp-pk-bagmode', 'inp-pk-type', 'inp-pk-d', 'inp-pk-l', 'inp-pk-w', 'inp-pk-h', 'inp-pk-pos', 'inp-pk-mode', 'inp-pk-color', 'inp-export-fmt', 'inp-proof-font', 'inp-proof-scale', 'inp-proof-paper', 'inp-proof-orient', 'inp-mo', 'inp-due', 'inp-jobcode', 'inp-po', 'inp-so', 'inp-paper-desc', 'inp-print-colors', 'inp-die-no', 'inp-note', 'inp-across', 'inp-web', 'inp-setup-m', 'inp-machine', 'inp-s-brand', 'inp-s-sub', 'inp-s-prod', 'inp-s-lot', 'inp-s-barcode', 'inp-s-color1', 'inp-s-color2', 'inp-s-top', 'inp-perf', 'inp-perf-every', 'inp-die-offset', 'inp-export-bg', 'inp-art-fit', 'inp-customer', 'inp-job', 'inp-maker', 'inp-material', 'inp-shape', 'inp-radius', 'inp-width', 'inp-height', 'inp-bleed', 'inp-safe',
       'inp-gap', 'inp-margin', 'inp-roll-qty', 'inp-unwind', 'inp-max-od', 'inp-roll-order',
       'inp-cut-type', 'inp-grid-cols', 'inp-grid-rows', 'inp-sheet-w', 'inp-sheet-h', 'inp-sheet-side', 'inp-sheet-top', 'inp-sheet-bottom', 'inp-sheet-gapx', 'inp-sheet-gapy', 'inp-sheet-qty', 'inp-pack-wrap', 'inp-sheet-order'];
 
@@ -1270,9 +1273,15 @@
         const isSideways = [3, 4, 7, 8].includes(state.unwind);
         const acrossWebDim = isSideways ? state.height : state.width;
         const alongWebDim = isSideways ? state.width : state.height;
-        const linerWidth = acrossWebDim + state.margin * 2;
+        const perRoll = parseInt($('inp-roll-across').value) || 1;
+        const gapAcross = num('inp-gap-across', 3, 0, 50);
+        $('gap-across-wrap').style.opacity = perRoll > 1 ? 1 : 0.4;
+        $('inp-gap-across').disabled = perRoll <= 1;
+        state.perRoll = perRoll; state.gapAcross = gapAcross;
+        const linerWidth = perRoll * acrossWebDim + (perRoll - 1) * gapAcross + state.margin * 2;
         const pitch = alongWebDim + state.gap;
-        const totalLengthMM = state.rollQty * pitch;
+        const rowsPerRoll = Math.ceil(state.rollQty / perRoll); // rollQty = labels per roll (all across)
+        const totalLengthMM = rowsPerRoll * pitch;
         const coreOD = state.coreID + CORE_WALL * 2;
         const t = state.thickness;
 
@@ -1289,7 +1298,7 @@
         let maxQtyAtOD = null;
         if (state.maxOD > coreOD) {
           const maxLen = Math.PI * (state.maxOD ** 2 - coreOD ** 2) / (4 * t);
-          maxQtyAtOD = Math.floor(maxLen / pitch / 10) * 10;
+          maxQtyAtOD = Math.floor(maxLen / pitch * perRoll / 10) * 10;
           if (rollOD > state.maxOD) warns.push(`OD ${fmt(rollOD, 0)} mm เกินที่ลูกค้ารับได้ (${state.maxOD} mm) — ควรลดเหลือไม่เกิน ${maxQtyAtOD.toLocaleString()} ดวง/ม้วน`);
         } else if (state.maxOD > 0) {
           warns.push('OD สูงสุดที่กรอกเล็กกว่าแกน ตรวจสอบตัวเลขอีกครั้ง');
@@ -1297,7 +1306,10 @@
 
         // Production on the press (before slitting into delivery rolls)
         const across = Math.round(num('inp-across', 1, 1, 20));
-        const webAuto = Math.ceil(across * linerWidth);
+        const lanes = Math.max(1, Math.floor(across / perRoll));
+        if (across % perRoll !== 0) warns.push(`ดวง/แถวบนเครื่อง (${across}) หารด้วยดวงต่อม้วน (${perRoll}) ไม่ลงตัว — สลิตได้ ${lanes} ม้วน เหลือ ${across - lanes * perRoll} ดวงเกิน`);
+        if (across < perRoll) warns.push(`ดวง/แถวบนเครื่อง (${across}) น้อยกว่าดวงต่อแถวของม้วนส่ง (${perRoll})`);
+        const webAuto = Math.ceil(lanes * linerWidth);
         $('inp-web').placeholder = 'ประมาณ ' + webAuto;
         const web = num('inp-web', 0, 0, 1000) || webAuto;
         const setupM = num('inp-setup-m', 0, 0, 5000);
@@ -1313,7 +1325,7 @@
 
         if (state.gap < 2) warns.push('Gap น้อยกว่า 2 mm อาจลอกกากยาก/เซ็นเซอร์เครื่องติดอ่านพลาด' + (state.perf ? ' และเส้นปรุอาจโดนดวง' : ''));
 
-        calcResults = { across, web, setupM, printMeters, paperMeters, isSideways, acrossWebDim, alongWebDim, linerWidth, pitch, totalLengthM: totalLengthMM / 1000,
+        calcResults = { across, perRoll, gapAcross, lanes, web, setupM, printMeters, paperMeters, isSideways, acrossWebDim, alongWebDim, linerWidth, pitch, totalLengthM: totalLengthMM / 1000,
           coreOD, rollOD, radialBuild, turns, estWeightKg, maxQtyAtOD, rollsNeeded, lastRoll, warns };
       } else {
         state.cutType = $('inp-cut-type').value;
@@ -1445,7 +1457,7 @@
         let rowsHtml =
           row('ประเภทงาน / วัสดุ', `งานสติกเกอร์ม้วน • ${esc(state.materialName)} (${state.thickness} mm)` + (state.paperDesc ? `<br><span class="font-normal text-slate-600">${esc(state.paperDesc)}</span>` : '')) +
           row('ขนาดดวง (W x H)', `${state.width} x ${state.height} mm • ${shapeText()} • Gap ${state.gap} mm`) +
-          row('หน้ากว้างม้วน / Pitch', `${fmt(r.linerWidth)} mm (ขอบข้างละ ${state.margin} mm) • Pitch ${fmt(r.pitch)} mm`) +
+          row('หน้ากว้างม้วน / Pitch', `${fmt(r.linerWidth)} mm (${r.perRoll > 1 ? `${r.perRoll} ดวง/แถว ช่องไฟขวาง ${r.gapAcross} mm • ` : ''}ขอบข้างละ ${state.margin} mm) • Pitch ${fmt(r.pitch)} mm`) +
           row('จำนวน & แกน', `${state.rollQty.toLocaleString()} ดวง/ม้วน • แกน ${coreInchText(state.coreID)} นิ้ว (${state.coreID} mm)`, 'text-blue-700') +
           row('ขนาดม้วน (OD)', `Ø ${fmt(r.rollOD)} mm • ยาว ${fmt(r.totalLengthM)} ม. • ~${fmt(r.estWeightKg, 2)} กก./ม้วน`) +
           row('ทิศทางการม้วน (FINAT)', UNWIND_LABELS[state.unwind], 'text-emerald-700') +
@@ -1502,6 +1514,13 @@
       if (state.dieNo) h += row('เลขที่ไดคัท', esc(state.dieNo));
       if (state.note) h += row('หมายเหตุ', esc(state.note));
       return h;
+    }
+
+    // Offsets (mm, from the lane edge) of each label across one delivery-roll lane
+    function laneOffsets() {
+      const r = calcResults, k = r.perRoll || 1, out = [];
+      for (let j = 0; j < k; j++) out.push(state.margin + j * (r.acrossWebDim + (r.gapAcross || 0)));
+      return out;
     }
 
     function perfText() {
@@ -1577,7 +1596,7 @@
         let labels = '';
         for (let i = 0; i < nLbl; i++) {
           const lx = stripX + 8 + (state.gap * s) / 2 + i * r.pitch * s;
-          labels += svgLabelArt('clip-roll-' + i, lx, stripY + state.margin * s, lw, lh, rot, state.width * s, state.height * s);
+          laneOffsets().forEach((off, j) => { labels += svgLabelArt('clip-roll-' + i + '-' + j, lx, stripY + off * s, lw, lh, rot, state.width * s, state.height * s); });
         }
         let firstPerf = true;
         for (let j = 0; j <= nLbl; j++) {
@@ -1901,7 +1920,7 @@
       return `<g style="cursor:pointer" onclick="state.layoutView='press'; draw2DView()"><rect x="610" y="34" width="180" height="22" rx="11" fill="#eff6ff" stroke="#93c5fd"/><text x="700" y="49" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1d4ed8">‹ ดูบนเครื่องพิมพ์ (${calcResults.across} ดวง/แถว)</text></g>`;
     }
     function drawPressLayout() {
-      const r = calcResults, N = r.across;
+      const r = calcResults, N = r.lanes, A = r.across;
       const lanesW = N * r.linerWidth;
       const web = Math.max(r.web, lanesW);
       const trim = (web - lanesW) / 2;
@@ -1913,8 +1932,8 @@
       const lw = r.alongWebDim * s, lh = r.acrossWebDim * s;
       state.radiusPx = state.radius * s;
       const rot = artRotation(state.unwind, false);
-      const drawArt = n * N <= 30;
-      let out = `<text x="400" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e293b">บนเครื่องพิมพ์ (ก่อนสลิต): ${N} ดวง/แถว • หน้ากว้าง Web ${fmt(web, 0)} mm → สลิตเป็น ${N} ม้วน</text>
+      const drawArt = n * A <= 30;
+      let out = `<text x="400" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e293b">บนเครื่องพิมพ์ (ก่อนสลิต): ${A} ดวง/แถว • Web ${fmt(web, 0)} mm → สลิตเป็น ${N} ม้วน (ม้วนละ ${r.perRoll} ดวง/แถว)</text>
         <rect x="${sx}" y="${sy}" width="${stripW}" height="${stripH}" fill="${state.linerColor}" stroke="#94a3b8" stroke-width="1.2" />`;
       if (trim > 0.05) {
         out += `<rect x="${sx}" y="${sy}" width="${stripW}" height="${trim * s}" fill="url(#v-hatch)" opacity="0.8" />
@@ -1923,9 +1942,12 @@
       for (let k = 0; k < N; k++) {
         const laneY = sy + (trim + k * r.linerWidth) * s;
         for (let i = 0; i < n; i++) {
-          const lx = sx + (state.gap * s) / 2 + i * r.pitch * s, ly = laneY + state.margin * s;
-          out += drawArt ? svgLabelArt(`v-pr-${k}-${i}`, lx, ly, lw, lh, rot, state.width * s, state.height * s)
-            : shapeEl(lx, ly, lw, lh, state.radiusPx, `fill="${state.faceColor}" stroke="#334155" stroke-width="0.8"`, undefined, rot);
+          const lx = sx + (state.gap * s) / 2 + i * r.pitch * s;
+          laneOffsets().forEach((off, j) => {
+            const ly = laneY + off * s;
+            out += drawArt ? svgLabelArt(`v-pr-${k}-${i}-${j}`, lx, ly, lw, lh, rot, state.width * s, state.height * s)
+              : shapeEl(lx, ly, lw, lh, state.radiusPx, `fill="${state.faceColor}" stroke="#334155" stroke-width="0.8"`, undefined, rot);
+          });
         }
         out += `<text x="${sx + stripW + 8}" y="${laneY + r.linerWidth * s / 2 + 4}" font-size="10" font-weight="bold" fill="#475569">ม้วนที่ ${k + 1}</text>`;
       }
@@ -1946,7 +1968,7 @@
         <text x="${sx + stripW - 96}" y="${sy - 8}" text-anchor="end" font-size="10" font-weight="bold" fill="#047857">ทิศทางเดินกระดาษ</text>`;
 
       const info = [
-        ['ดวง/แถว (บนเครื่อง)', `${N} ดวง → ได้ ${N} ม้วนต่อการพิมพ์ 1 รอบ`],
+        ['ดวง/แถว (บนเครื่อง)', `${A} ดวง → ${N} ม้วน x ${r.perRoll} ดวง`],
         ['หน้ากว้าง Web', `${fmt(web, 0)} mm` + (r.web < lanesW ? ' (ปรับขึ้นให้พอดีจำนวนแถว)' : '')],
         ['หน้าม้วนส่ง (หลังสลิต)', `${fmt(r.linerWidth, 1)} mm x ${N} ม้วน = ${fmt(lanesW, 1)} mm`],
         ['เศษขอบ (ตัดทิ้ง)', trim > 0.05 ? `ข้างละ ${fmt(trim, 1)} mm (รวม ${fmt(trim * 2, 1)} mm)` : 'ไม่มี (ใช้หน้ากว้างเต็ม)'],
@@ -1965,7 +1987,7 @@
 
     function drawRollLayout() {
       const r = calcResults;
-      if (r.across > 1 && state.layoutView !== 'delivery') return drawPressLayout() + layoutSwitchSVG();
+      if (r.lanes > 1 && state.layoutView !== 'delivery') return drawPressLayout() + layoutSwitchSVG();
       const avW = 690, avH = 230;
       let s = Math.min(avH / r.linerWidth, avW / (2 * r.pitch));
       const n = Math.max(2, Math.min(30, Math.floor(avW / (r.pitch * s))));
@@ -1978,8 +2000,10 @@
         <rect x="${sx}" y="${sy}" width="${stripW}" height="${stripH}" fill="${state.linerColor}" stroke="#94a3b8" stroke-width="1.2" />`;
       for (let i = 0; i < n; i++) {
         const lx = sx + (state.gap * s) / 2 + i * r.pitch * s;
-        out += n <= 16 ? svgLabelArt('v-lay-' + i, lx, sy + state.margin * s, lw, lh, rot, state.width * s, state.height * s)
-          : shapeEl(lx, sy + state.margin * s, lw, lh, state.radiusPx, `fill="${state.faceColor}" stroke="#334155" stroke-width="1"`, undefined, rot);
+        laneOffsets().forEach((off, j) => {
+          out += n * (r.perRoll || 1) <= 24 ? svgLabelArt('v-lay-' + i + '-' + j, lx, sy + off * s, lw, lh, rot, state.width * s, state.height * s)
+            : shapeEl(lx, sy + off * s, lw, lh, state.radiusPx, `fill="${state.faceColor}" stroke="#334155" stroke-width="1"`, undefined, rot);
+        });
       }
       for (let j = 0; j <= n; j++) {
         if (!perfAtGap(j)) continue;
@@ -1996,12 +2020,14 @@
       out += `<line x1="${sx + stripW - 90}" y1="${sy - 34}" x2="${sx + stripW}" y2="${sy - 34}" stroke="#059669" stroke-width="2" marker-end="url(#v-arrow-g)" />
         <text x="${sx + stripW - 96}" y="${sy - 30}" text-anchor="end" font-size="11" font-weight="bold" fill="#047857">ทิศทางดึงออกจากม้วน</text>`;
 
-      const perM = 1000 / r.pitch;
+      const perM = 1000 / r.pitch * (r.perRoll || 1);
       const info = [
         ['ดวงต่อเมตร', `${fmt(perM, 2)} ดวง`],
         ['ความยาวต่อม้วน', `${fmt(r.totalLengthM, 2)} ม. (${state.rollQty.toLocaleString()} ดวง)`],
-        ['หน้ากว้างม้วน', `${fmt(r.linerWidth, 1)} mm (ดวง ${fmt(r.acrossWebDim, 0)} + ขอบ ${state.margin} x 2)`],
-        ['จำนวนดวงขวางหน้า', '1 แถว'],
+        ['หน้ากว้างม้วน', (r.perRoll || 1) > 1
+          ? `${fmt(r.linerWidth, 1)} mm (${r.perRoll}x${fmt(r.acrossWebDim, 0)} + ช่องไฟ ${r.gapAcross}x${r.perRoll - 1} + ขอบ ${state.margin}x2)`
+          : `${fmt(r.linerWidth, 1)} mm (ดวง ${fmt(r.acrossWebDim, 0)} + ขอบ ${state.margin} x 2)`],
+        ['จำนวนดวงขวางหน้า', `${r.perRoll || 1} ดวง` + ((r.perRoll || 1) > 1 ? ` (ช่องไฟขวาง ${r.gapAcross} mm)` : '')],
         ['ปรุระหว่างดวง', perfText()]
       ];
       out += `<rect x="60" y="400" width="690" height="${20 + Math.ceil(info.length / 2) * 30}" rx="8" fill="#f8fafc" stroke="#e2e8f0" />`;
@@ -2010,7 +2036,7 @@
         out += `<text x="${xx}" y="${yy}" font-size="11" fill="#64748b">${k}</text><text x="${xx + 120}" y="${yy}" font-size="12" font-weight="bold" fill="#1e293b">${v}</text>`;
       });
       if (n < Math.floor(perM)) out += `<text x="400" y="${sy + stripH + 72}" text-anchor="middle" font-size="10" fill="#64748b">แสดง ${n} ดวงแรกของม้วน</text>`;
-      if (calcResults.across > 1) out += layoutSwitchBackSVG();
+      if (calcResults.lanes > 1) out += layoutSwitchBackSVG();
       return out;
     }
 
@@ -2308,7 +2334,7 @@
       schedule3DRebuild();
     }
     function updateRoll3DSwitch() {
-      const show = state.mode === 'roll' && calcResults && calcResults.across > 1;
+      const show = state.mode === 'roll' && calcResults && calcResults.lanes > 1;
       $('roll3d-switch').classList.toggle('hidden', !show);
       const press = state.roll3DView === 'press';
       $('btn-r3-delivery').className = 'px-2 py-0.5 rounded-md ' + (!press ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100');
@@ -2371,8 +2397,9 @@
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = state.linerColor;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      for (let lane = 0; lane < L; lane++) for (let k = 0; k < N; k++) {
-        const x = (state.gap / 2 + k * r.pitch) * s, y = (trim + lane * r.linerWidth + state.margin) * s, w = r.alongWebDim * s, h = r.acrossWebDim * s;
+      const offs = laneOffsets();
+      for (let lane = 0; lane < L; lane++) for (let k = 0; k < N; k++) for (const off of offs) {
+        const x = (state.gap / 2 + k * r.pitch) * s, y = (trim + lane * r.linerWidth + off) * s, w = r.alongWebDim * s, h = r.acrossWebDim * s;
         ctx.save();
         labelPath(ctx, x, y, w, h, state.radius * s, rot);
         ctx.fillStyle = state.faceColor; ctx.fill(); ctx.clip();
@@ -2877,14 +2904,14 @@
         const outerR = r.rollOD / 2;
         const coreOuterR = r.coreOD / 2;
         const coreInnerR = state.coreID / 2;
-        const press = state.roll3DView === 'press' && r.across > 1;
-        const lanes = press ? r.across : 1;
+        const press = state.roll3DView === 'press' && r.lanes > 1;
+        const lanes = press ? r.lanes : 1;
         const H = press ? Math.max(r.web, lanes * r.linerWidth) : r.linerWidth;
         const trim = press ? (H - lanes * r.linerWidth) / 2 : 0;
         const laneCenter = k => trim + (k + 0.5) * r.linerWidth;
         const isInward = state.unwind >= 5;
         $('three-desc-text').textContent = press
-          ? `ม้วนก่อนสลิต Ø${fmt(r.rollOD, 0)} x หน้ากว้าง Web ${fmt(H, 0)} mm • ${lanes} ดวง/แถว → สลิตเป็น ${lanes} ม้วน (เส้นแดง = แนวสลิต)`
+          ? `ม้วนก่อนสลิต Ø${fmt(r.rollOD, 0)} x หน้ากว้าง Web ${fmt(H, 0)} mm • ${r.across} ดวง/แถว → สลิตเป็น ${lanes} ม้วน (เส้นแดง = แนวสลิต)`
           : `ม้วน Ø${fmt(r.rollOD, 0)} x กว้าง ${fmt(H, 0)} mm • ${isInward ? 'ม้วนเข้าใน: หน้าดวงหันเข้าแกน' : 'ม้วนออกนอก: เห็นดวงรอบม้วน'}`;
 
         // 1. Core tube
@@ -2950,11 +2977,12 @@
           { depth: 0.25, bevelEnabled: false, curveSegments: 24 });
         normalizeCapUVs(stickerGeo, r.alongWebDim, r.acrossWebDim);
 
-        for (let lane = 0; lane < lanes; lane++) for (let i = 0; i < numTail; i++) {
+        const offs3 = laneOffsets();
+        for (let lane = 0; lane < lanes; lane++) for (let i = 0; i < numTail; i++) for (const off of offs3) {
           const m = new THREE.Mesh(stickerGeo, [faceMat, edgeMat]);
           const posX = r.pitch / 2 + i * r.pitch;
           // canvas/texture lane 0 is at the top of the web, so count lanes from the top
-          const y = H - laneCenter(lane);
+          const y = H - (trim + lane * r.linerWidth + off + r.acrossWebDim / 2);
           if (isInward) { m.position.set(posX, y, exitZ - 0.16); m.rotation.y = Math.PI; }
           else m.position.set(posX, y, exitZ + 0.16);
           m.castShadow = true;
