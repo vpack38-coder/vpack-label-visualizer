@@ -228,7 +228,7 @@
           <div><label class="lbl">ระยะห่างดวง Gap (mm)</label><input type="number" id="inp-gap" value="3" min="0" max="50" step="0.5" oninput="updateSimulation()" class="inp" /></div>
           <div><label class="lbl">ขอบซ้าย-ขวา Liner (mm)</label><input type="number" id="inp-margin" value="2" min="0" max="30" step="0.5" oninput="updateSimulation()" class="inp" /></div>
           <div><label class="lbl" title="จำนวนดวงเรียงขวางในม้วนที่ส่งลูกค้า (สลิตกี่ดวงต่อม้วน)">ดวงต่อแถว (ม้วนส่ง)</label>
-            <select id="inp-roll-across" onchange="updateSimulation()" class="inp"><option value="1">1 ดวง</option><option value="2">2 ดวง</option><option value="3">3 ดวง</option><option value="4">4 ดวง</option><option value="5">5 ดวง</option><option value="6">6 ดวง</option></select></div>
+            <input type="number" id="inp-roll-across" value="1" min="1" max="30" step="1" oninput="updateSimulation()" class="inp" title="พิมพ์ได้ 1–30 ดวง" /></div>
           <div id="gap-across-wrap"><label class="lbl" title="ระยะห่างระหว่างดวงที่เรียงขวางกัน">ช่องไฟแนวขวาง (mm)</label><input type="number" id="inp-gap-across" value="3" min="0" max="50" step="0.5" oninput="updateSimulation()" class="inp" /></div>
         </div>
         <div>
@@ -1273,7 +1273,7 @@
         const isSideways = [3, 4, 7, 8].includes(state.unwind);
         const acrossWebDim = isSideways ? state.height : state.width;
         const alongWebDim = isSideways ? state.width : state.height;
-        const perRoll = parseInt($('inp-roll-across').value) || 1;
+        const perRoll = Math.round(num('inp-roll-across', 1, 1, 30));
         const gapAcross = num('inp-gap-across', 3, 0, 50);
         $('gap-across-wrap').style.opacity = perRoll > 1 ? 1 : 0.4;
         $('inp-gap-across').disabled = perRoll <= 1;
