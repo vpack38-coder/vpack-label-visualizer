@@ -23,6 +23,18 @@
     .inp { width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px 8px; font-size: 13px; outline: none; }
     .inp:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,.2); }
     .inp:disabled { opacity: .45; cursor: not-allowed; }
+    .sec { border: 1px solid #e2e8f0; border-left-width: 4px; border-radius: 8px; padding: 8px 10px; }
+    .sec .inp { background: #fff; }
+    .sec-amber { background: #fffbeb; border-color: #fde68a; border-left-color: #f59e0b; }
+    .sec-sky { background: #f0f9ff; border-color: #bae6fd; border-left-color: #0ea5e9; }
+    .sec-indigo { background: #eef2ff; border-color: #c7d2fe; border-left-color: #6366f1; }
+    .sec-blue { background: #eff6ff; border-color: #bfdbfe; border-left-color: #2563eb; }
+    .sec-emerald { background: #ecfdf5; border-color: #a7f3d0; border-left-color: #059669; }
+    .sec-head { cursor: pointer; user-select: none; }
+    .sec-head .sec-chev { margin-left: auto; font-size: 10px; color: #64748b; transition: transform .15s; display: inline-block; }
+    .sec.collapsed .sec-chev { transform: rotate(-90deg); }
+    .sec.collapsed > :not(.sec-head) { display: none !important; }
+    .sec.collapsed { padding-bottom: 8px; }
     .lbl { display: block; font-size: 12px; color: #475569; margin-bottom: 2px; }
     .metric { background: rgba(30,41,59,.8); padding: 6px 8px; border-radius: 8px; }
     .metric .k { color: #94a3b8; font-size: 11px; }
@@ -96,8 +108,8 @@
     <aside id="sidebar" class="w-full lg:w-[360px] bg-white border-r border-slate-200 p-3 overflow-y-auto lg:h-[calc(100vh-53px)] flex-shrink-0 space-y-3 no-print">
 
       <!-- 0. Job info -->
-      <div class="space-y-1.5">
-        <h2 class="text-xs font-semibold text-slate-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-500"></span>ข้อมูลงาน (แสดงบนใบ Proof)</h2>
+      <div class="sec sec-amber space-y-1.5" data-sec="job">
+        <h2 class="sec-head text-xs font-semibold text-slate-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-500"></span>ข้อมูลงาน (แสดงบนใบ Proof)</h2>
         <div class="grid grid-cols-2 gap-1.5">
           <div><label class="lbl">เลขที่ใบสั่งผลิต (MO)</label><input id="inp-mo" class="inp font-semibold" placeholder="เช่น 6911/52" oninput="updateSimulation()" /></div>
           <div><label class="lbl">กำหนดส่ง (วว/ดด/ปปปป)</label><input id="inp-due" class="inp" placeholder="เช่น 30/11/2569" oninput="updateSimulation()" /></div>
@@ -120,8 +132,8 @@
       </div>
 
       <!-- 1. Artwork -->
-      <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 space-y-1.5">
-        <div class="flex items-center justify-between">
+      <div class="sec sec-sky space-y-1.5" data-sec="art">
+        <div class="sec-head flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span>1. อาร์ตเวิร์คบนดวง</span>
           <button onclick="loadSampleArtwork()" class="text-xs text-blue-600 hover:text-blue-700 underline">ใช้ลายตัวอย่าง</button>
         </div>
@@ -169,8 +181,8 @@
       </div>
 
       <!-- 2. Material & size -->
-      <div class="space-y-1.5">
-        <h2 class="text-xs font-semibold text-slate-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>2. วัสดุและขนาดดวง</h2>
+      <div class="sec sec-indigo space-y-1.5" data-sec="mat">
+        <h2 class="sec-head text-xs font-semibold text-slate-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>2. วัสดุและขนาดดวง</h2>
         <div>
           <label class="lbl">ชนิดเนื้อสติกเกอร์ (ความหนารวม Liner / น้ำหนักโดยประมาณ)</label>
           <select id="inp-material" onchange="updateSimulation()" class="inp">
@@ -200,6 +212,15 @@
               <label class="text-xs text-slate-600 whitespace-nowrap">เผื่อขอบรอบภาพ (mm)</label>
               <input type="number" id="inp-die-offset" value="0" min="0" max="10" step="0.5" oninput="updateSimulation()" class="inp" />
             </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs text-slate-600 whitespace-nowrap">ลักษณะเส้น</label>
+              <select id="inp-die-mode" onchange="updateSimulation()" class="inp">
+                <option value="trace">ตามขอบภาพทุกจุด</option>
+                <option value="close">ลบรอยแหว่งเล็กๆ (ขอบขาวแทรก)</option>
+                <option value="hull">ครอบนอกสุด (ทรงนูน เช่น ฉลากประหยัดไฟ โค้งบน วงรี)</option>
+              </select>
+            </div>
+            <p class="text-[11px] text-slate-500 leading-snug">ถ้าเส้นไดคัทแหว่งเข้าไปตรงที่ลายเป็นสีขาวชิดขอบ ให้เลือก "ครอบนอกสุด" หรือ "ลบรอยแหว่ง"</p>
             <p class="text-[11px] text-slate-500 leading-snug">ระบบหาเส้นไดคัทจากขอบภาพ (ตัดพื้นหลังสีขาว/สีพื้นที่มุมภาพออก) • ไฟล์ <b>PNG พื้นใส</b> จะได้เส้นแม่นที่สุด • ใส่ค่าเผื่อถ้าต้องการขอบขาวรอบลาย</p>
           </div>
           <div>
@@ -222,8 +243,8 @@
       </div>
 
       <!-- 3A. Roll -->
-      <div id="panel-roll-settings" class="space-y-1.5 pt-2 border-t border-slate-200">
-        <h2 class="text-xs font-semibold text-blue-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-600"></span>3. สเปกงานม้วน</h2>
+      <div id="panel-roll-settings" class="sec sec-blue space-y-1.5" data-sec="roll">
+        <h2 class="sec-head text-xs font-semibold text-blue-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-600"></span>3. สเปกงานม้วน</h2>
         <div class="grid grid-cols-2 gap-1.5">
           <div><label class="lbl">ระยะห่างดวง Gap (mm)</label><input type="number" id="inp-gap" value="3" min="0" max="50" step="0.5" oninput="updateSimulation()" class="inp" /></div>
           <div><label class="lbl">ขอบซ้าย-ขวา Liner (mm)</label><input type="number" id="inp-margin" value="2" min="0" max="30" step="0.5" oninput="updateSimulation()" class="inp" /></div>
@@ -275,6 +296,17 @@
             <input type="number" id="inp-perf-every" value="1" min="1" max="500" step="1" oninput="updateSimulation()" class="inp !w-16 text-center" /> ดวง
           </span>
         </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 space-y-1">
+          <label class="flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+            <input type="checkbox" id="inp-pin" onchange="updateSimulation()" class="w-4 h-4 accent-blue-600" /> 🔘 เจาะรูคอม (Pin-feed / ฟอร์มต่อเนื่อง)
+          </label>
+          <div id="pin-wrap" class="grid grid-cols-3 gap-1.5">
+            <div><label class="lbl" title="ความกว้างแถบรูแต่ละข้าง (มาตรฐาน 1/2 นิ้ว = 12.7 mm)">แถบรูข้างละ</label><input type="number" id="inp-pin-strip" value="12.7" min="3" max="30" step="0.1" oninput="updateSimulation()" class="inp" /></div>
+            <div><label class="lbl" title="เส้นผ่านศูนย์กลางรู (ทั่วไป 4 mm)">รู Ø (mm)</label><input type="number" id="inp-pin-dia" value="4" min="1" max="10" step="0.1" oninput="updateSimulation()" class="inp" /></div>
+            <div><label class="lbl" title="ระยะห่างรู (มาตรฐาน 1/2 นิ้ว = 12.7 mm)">ระยะรู (mm)</label><input type="number" id="inp-pin-pitch" value="12.7" min="5" max="30" step="0.1" oninput="updateSimulation()" class="inp" /></div>
+            <p class="col-span-3 text-[11px] text-slate-500 leading-snug">หน้ากว้างม้วน = แถบรู 2 ข้าง + ขอบ Liner + ดวง • Pitch ควรเป็นทวีคูณของระยะรู (เช่น 25.4 / 38.1 / 50.8 mm) รูถึงจะตรงกันทุกดวง</p>
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-1.5">
           <div><label class="lbl" title="ขนาดม้วนใหญ่สุดที่เครื่องติดฉลากของลูกค้ารับได้ เว้นว่าง = ไม่จำกัด">OD สูงสุดที่ลูกค้ารับได้ (mm)</label><input type="number" id="inp-max-od" value="" min="0" max="1000" step="5" placeholder="ไม่จำกัด" oninput="updateSimulation()" class="inp" /></div>
           <div><label class="lbl">ยอดสั่งทั้งหมด (ดวง)</label><input type="number" id="inp-roll-order" value="" min="0" step="1000" placeholder="ไม่ระบุ" oninput="updateSimulation()" class="inp" /></div>
@@ -288,8 +320,8 @@
       </div>
 
       <!-- 3B. Sheet -->
-      <div id="panel-sheet-settings" class="hidden space-y-1.5 pt-2 border-t border-slate-200">
-        <h2 class="text-xs font-semibold text-emerald-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>3. สเปกงานตัดแผ่น / แพ็ค</h2>
+      <div id="panel-sheet-settings" class="sec sec-emerald hidden space-y-1.5" data-sec="sheet">
+        <h2 class="sec-head text-xs font-semibold text-emerald-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>3. สเปกงานตัดแผ่น / แพ็ค</h2>
         <div>
           <label class="lbl">รูปแบบการตัดงาน</label>
           <select id="inp-cut-type" onchange="onCutTypeChange()" class="inp">
@@ -769,6 +801,28 @@
       return false;
     }
 
+    // Convex hull ของพื้นที่ดวง แล้ววาดกลับเป็น mask (ใช้กับทรงนูน — ตัดรอยแหว่งจากลายสีขาวชิดขอบ)
+    function hullMask(m, w, h) {
+      const pts = [];
+      for (let y = 0; y < h; y++) {
+        let a = -1, b = -1;
+        for (let x = 0; x < w; x++) if (m[y * w + x]) { if (a < 0) a = x; b = x; }
+        if (a >= 0) { pts.push([a, y], [a, y + 1], [b + 1, y], [b + 1, y + 1]); }
+      }
+      if (pts.length < 3) return m;
+      pts.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+      const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const lo = [], up = [];
+      for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+      for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+      const hull = lo.slice(0, -1).concat(up.slice(0, -1));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const c = cv.getContext('2d', { willReadFrequently: true });
+      c.fillStyle = '#000'; c.beginPath(); hull.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill();
+      const d = c.getImageData(0, 0, w, h).data, out = new Uint8Array(w * h);
+      for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+      return out;
+    }
     function largestFilled(m, w, h) {
       const n = w * h, lab = new Int32Array(n), q = new Int32Array(n);
       let id = 0, best = 0, bestId = 0;
@@ -864,7 +918,7 @@
     }
 
     function computeCustomPaths() {
-      const key = [artworkVersion, state.width, state.height, state.artFit, state.dieOffset, state.bleed, state.safe].join('|');
+      const key = [artworkVersion, state.width, state.height, state.artFit, state.dieMode, state.dieOffset, state.bleed, state.safe].join('|');
       if (key === customCacheKey) return;
       customCacheKey = key;
       state.customPaths = null;
@@ -892,8 +946,13 @@
         const dr = data[p] - bg[0], dg = data[p + 1] - bg[1], db = data[p + 2] - bg[2];
         if (dr * dr + dg * dg + db * db > 45 * 45) m[i] = 1;
       }
-      const filled = largestFilled(m, cw, ch);
+      let filled = largestFilled(m, cw, ch);
       if (!filled) return;
+      if (state.dieMode === 'close') { // ปิดรอยแหว่งกว้างไม่เกิน ~3 mm
+        const r = Math.max(2, 1.5 * k);
+        filled = erodeMask(dilateMask(filled, cw, ch, r), cw, ch, r);
+        filled = largestFilled(filled, cw, ch) || filled;
+      } else if (state.dieMode === 'hull') filled = hullMask(filled, cw, ch);
       const die = state.dieOffset > 0 ? dilateMask(filled, cw, ch, state.dieOffset * k) : filled;
       const bleed = state.bleed > 0 ? dilateMask(die, cw, ch, state.bleed * k) : die;
       const safe = state.safe > 0 ? erodeMask(die, cw, ch, state.safe * k) : die;
@@ -915,6 +974,7 @@
         Math.floor(100 + Math.random() * 900);
       $('proof-doc-id').textContent = state.autoDocId;
 
+      initSections();
       restoreSettings();
       if (!$('inp-s-lot').value) $('inp-s-lot').value = 'LOT: VP-2569-089 | MFG: ' + thaiDate();
       document.querySelectorAll('.sample-inp').forEach(el => el.addEventListener(el.type === 'checkbox' || el.type === 'color' ? 'input' : 'input', onSampleEdit));
@@ -982,7 +1042,7 @@
     }
 
     // ---- Save / restore settings (browser only, artwork not saved) ----
-    const SAVE_IDS = ['inp-roll-across', 'inp-gap-across', 'inp-light', 'inp-outline', 'inp-darkbg', 'inp-pk-bagmode', 'inp-pk-type', 'inp-pk-d', 'inp-pk-l', 'inp-pk-w', 'inp-pk-h', 'inp-pk-pos', 'inp-pk-mode', 'inp-pk-color', 'inp-export-fmt', 'inp-proof-font', 'inp-proof-scale', 'inp-proof-paper', 'inp-proof-orient', 'inp-mo', 'inp-due', 'inp-jobcode', 'inp-po', 'inp-so', 'inp-paper-desc', 'inp-print-colors', 'inp-die-no', 'inp-note', 'inp-across', 'inp-web', 'inp-setup-m', 'inp-machine', 'inp-s-brand', 'inp-s-sub', 'inp-s-prod', 'inp-s-lot', 'inp-s-barcode', 'inp-s-color1', 'inp-s-color2', 'inp-s-top', 'inp-perf', 'inp-perf-every', 'inp-die-offset', 'inp-export-bg', 'inp-art-fit', 'inp-customer', 'inp-job', 'inp-maker', 'inp-material', 'inp-shape', 'inp-radius', 'inp-width', 'inp-height', 'inp-bleed', 'inp-safe',
+    const SAVE_IDS = ['inp-roll-across', 'inp-gap-across', 'inp-light', 'inp-outline', 'inp-darkbg', 'inp-pk-bagmode', 'inp-pk-type', 'inp-pk-d', 'inp-pk-l', 'inp-pk-w', 'inp-pk-h', 'inp-pk-pos', 'inp-pk-mode', 'inp-pk-color', 'inp-export-fmt', 'inp-proof-font', 'inp-proof-scale', 'inp-proof-paper', 'inp-proof-orient', 'inp-mo', 'inp-due', 'inp-jobcode', 'inp-po', 'inp-so', 'inp-paper-desc', 'inp-print-colors', 'inp-die-no', 'inp-note', 'inp-across', 'inp-web', 'inp-setup-m', 'inp-machine', 'inp-s-brand', 'inp-s-sub', 'inp-s-prod', 'inp-s-lot', 'inp-s-barcode', 'inp-s-color1', 'inp-s-color2', 'inp-s-top', 'inp-perf', 'inp-perf-every', 'inp-pin', 'inp-pin-strip', 'inp-pin-dia', 'inp-pin-pitch', 'inp-die-offset', 'inp-die-mode', 'inp-export-bg', 'inp-art-fit', 'inp-customer', 'inp-job', 'inp-maker', 'inp-material', 'inp-shape', 'inp-radius', 'inp-width', 'inp-height', 'inp-bleed', 'inp-safe',
       'inp-gap', 'inp-margin', 'inp-roll-qty', 'inp-unwind', 'inp-max-od', 'inp-roll-order',
       'inp-cut-type', 'inp-grid-cols', 'inp-grid-rows', 'inp-sheet-w', 'inp-sheet-h', 'inp-sheet-side', 'inp-sheet-top', 'inp-sheet-bottom', 'inp-sheet-gapx', 'inp-sheet-gapy', 'inp-sheet-qty', 'inp-pack-wrap', 'inp-sheet-order'];
 
@@ -994,6 +1054,24 @@
       } catch (e) { /* storage unavailable */ }
     }
 
+    // ===== ย่อ/ขยายแต่ละหัวข้อในแถบซ้าย =====
+    const SEC_KEY = 'vpack-sidebar-collapsed';
+    function initSections() {
+      let saved = {}; try { saved = JSON.parse(localStorage.getItem(SEC_KEY) || '{}'); } catch (e) {}
+      document.querySelectorAll('.sec').forEach(sec => {
+        const head = sec.querySelector('.sec-head'); if (!head) return;
+        const chev = document.createElement('span'); chev.className = 'sec-chev'; chev.textContent = '▼';
+        const btn = head.querySelector('button');
+        if (btn) head.insertBefore(chev, btn); else head.appendChild(chev);
+        if (btn) { btn.style.marginLeft = '8px'; btn.addEventListener('click', e => e.stopPropagation()); }
+        head.title = 'คลิกเพื่อย่อ / ขยาย';
+        if (saved[sec.dataset.sec]) sec.classList.add('collapsed');
+        head.addEventListener('click', () => {
+          sec.classList.toggle('collapsed');
+          try { const o = JSON.parse(localStorage.getItem(SEC_KEY) || '{}'); o[sec.dataset.sec] = sec.classList.contains('collapsed'); localStorage.setItem(SEC_KEY, JSON.stringify(o)); } catch (e) {}
+        });
+      });
+    }
     function restoreSettings() {
       try {
         const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -1231,6 +1309,7 @@
       $('inp-radius').disabled = state.shape !== 'rect';
       $('die-offset-row').classList.toggle('hidden', state.shape !== 'custom');
       state.dieOffset = num('inp-die-offset', 0, 0, 10);
+      state.dieMode = $('inp-die-mode').value || 'trace';
       state.width = num('inp-width', 80, 5, 400);
       state.height = num('inp-height', 60, 5, 400);
       state.radius = state.shape !== 'rect' ? 0 : Math.min(num('inp-radius', 0, 0, 50), state.width / 2, state.height / 2);
@@ -1268,6 +1347,14 @@
         $('perf-every-wrap').style.opacity = state.perf ? 1 : 0.4;
         $('inp-perf-every').disabled = !state.perf;
         state.order = Math.round(num('inp-roll-order', 0, 0, 1e9));
+        state.pin = $('inp-pin').checked;
+        state.pinStrip = num('inp-pin-strip', 12.7, 3, 30);
+        state.pinDia = num('inp-pin-dia', 4, 1, 10);
+        state.pinPitch = num('inp-pin-pitch', 12.7, 5, 30);
+        state.edgeMargin = state.margin; // ขอบระหว่างดวงกับแถบรู (หรือขอบ Liner ปกติ)
+        $('pin-wrap').style.opacity = state.pin ? 1 : 0.4;
+        ['inp-pin-strip', 'inp-pin-dia', 'inp-pin-pitch'].forEach(id => $(id).disabled = !state.pin);
+        if (state.pin) state.margin = state.pinStrip + state.edgeMargin;
 
         // #1,#2,#5,#6 = หัว/ท้ายนำ -> ความกว้างดวงอยู่ขวางหน้าม้วน ; #3,#4,#7,#8 = ข้างนำ -> ความสูงอยู่ขวางหน้าม้วน
         const isSideways = [3, 4, 7, 8].includes(state.unwind);
@@ -1308,6 +1395,7 @@
         const across = Math.round(num('inp-across', 1, 1, 20));
         const lanes = Math.max(1, Math.floor(across / perRoll));
         if (across % perRoll !== 0) warns.push(`ดวง/แถวบนเครื่อง (${across}) หารด้วยดวงต่อม้วน (${perRoll}) ไม่ลงตัว — สลิตได้ ${lanes} ม้วน เหลือ ${across - lanes * perRoll} ดวงเกิน`);
+        if (state.pin) { const nh = Math.max(1, Math.round(pitch / state.pinPitch)); if (Math.abs(pitch - nh * state.pinPitch) > 0.3) warns.push(`งานเจาะรูคอม: Pitch ${fmt(pitch, 1)} mm ไม่ใช่ทวีคูณของระยะรู ${state.pinPitch} mm — รูจะไม่ตรงกันทุกดวง (ใกล้สุด ${fmt(nh * state.pinPitch, 1)} mm ปรับ Gap เป็น ${fmt(nh * state.pinPitch - alongWebDim, 1)} mm)`); }
         if (across < perRoll) warns.push(`ดวง/แถวบนเครื่อง (${across}) น้อยกว่าดวงต่อแถวของม้วนส่ง (${perRoll})`);
         const webAuto = Math.ceil(lanes * linerWidth);
         $('inp-web').placeholder = 'ประมาณ ' + webAuto;
@@ -1457,11 +1545,12 @@
         let rowsHtml =
           row('ประเภทงาน / วัสดุ', `งานสติกเกอร์ม้วน • ${esc(state.materialName)} (${state.thickness} mm)` + (state.paperDesc ? `<br><span class="font-normal text-slate-600">${esc(state.paperDesc)}</span>` : '')) +
           row('ขนาดดวง (W x H)', `${state.width} x ${state.height} mm • ${shapeText()} • Gap ${state.gap} mm`) +
-          row('หน้ากว้างม้วน / Pitch', `${fmt(r.linerWidth)} mm (${r.perRoll > 1 ? `${r.perRoll} ดวง/แถว ช่องไฟขวาง ${r.gapAcross} mm • ` : ''}ขอบข้างละ ${state.margin} mm) • Pitch ${fmt(r.pitch)} mm`) +
+          row('หน้ากว้างม้วน / Pitch', `${fmt(r.linerWidth)} mm (${r.perRoll > 1 ? `${r.perRoll} ดวง/แถว ช่องไฟขวาง ${r.gapAcross} mm • ` : ''}${state.pin ? `แถบรูข้างละ ${state.pinStrip} + ขอบ ${state.edgeMargin}` : `ขอบข้างละ ${state.margin}`} mm) • Pitch ${fmt(r.pitch)} mm`) +
           row('จำนวน & แกน', `${state.rollQty.toLocaleString()} ดวง/ม้วน • แกน ${coreInchText(state.coreID)} นิ้ว (${state.coreID} mm)`, 'text-blue-700') +
           row('ขนาดม้วน (OD)', `Ø ${fmt(r.rollOD)} mm • ยาว ${fmt(r.totalLengthM)} ม. • ~${fmt(r.estWeightKg, 2)} กก./ม้วน`) +
           row('ทิศทางการม้วน (FINAT)', UNWIND_LABELS[state.unwind], 'text-emerald-700') +
           row('ปรุระหว่างดวง', perfText(), state.perf ? 'text-blue-700' : 'text-slate-800') +
+          (state.pin ? row('รูคอม (Pin-feed)', pinText(), 'text-blue-700') : '') +
           row('อาร์ตเวิร์ค', artworkSpecText());
         if (state.maxOD > 0) rowsHtml += row('OD สูงสุดที่ลูกค้ารับได้', `${state.maxOD} mm (ได้ไม่เกิน ${r.maxQtyAtOD !== null ? r.maxQtyAtOD.toLocaleString() : '-'} ดวง/ม้วน)`, r.rollOD > state.maxOD ? 'text-red-600' : 'text-slate-800');
         if (state.order > 0 || r.across > 1) rowsHtml += row('การผลิตบนเครื่อง', `${r.across} ดวง/แถว • หน้ากว้าง Web ${fmt(r.web, 0)} mm • ใช้กระดาษ ${fmt(r.paperMeters, 2)} ม.` + (r.setupM ? ` (รวมเผื่อตั้งเครื่อง ${fmt(r.setupM, 0)} ม.)` : ''));
@@ -1523,6 +1612,24 @@
       return out;
     }
 
+    // ===== รูคอม (Pin-feed) =====
+    function pinHolePitch(r) { return r.pitch / Math.max(1, Math.round(r.pitch / state.pinPitch)); }
+    function pinText() { return state.pin ? `เจาะรูคอม 2 ข้าง • แถบรู ${state.pinStrip} mm • รู Ø${state.pinDia} ระยะ ${state.pinPitch} mm` : ''; }
+    // วงกลมรูตามขอบทั้ง 2 ข้างของแถบ liner (x0 = จุดเริ่มแถบ, len/stripH เป็น px, s = px ต่อ mm)
+    function svgPinHoles(x0, y0, len, stripH, s, lanes = 1, laneW = 0) {
+      if (!state.pin || state.mode !== 'roll') return '';
+      const r = calcResults, hp = pinHolePitch(r) * s, rad = Math.max(0.8, state.pinDia / 2 * s);
+      let out = '';
+      for (let l = 0; l < lanes; l++) {
+        const top = y0 + l * (laneW || stripH);
+        const h = laneW || stripH;
+        [top + state.pinStrip / 2 * s, top + h - state.pinStrip / 2 * s].forEach(cy => {
+          for (let x = x0 + hp / 2; x < x0 + len; x += hp) out += `<circle cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rad.toFixed(1)}" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8" />`;
+        });
+        if (state.pinStrip * s > 6) [top + state.pinStrip * s, top + h - state.pinStrip * s].forEach(y => out += `<line x1="${x0}" y1="${y}" x2="${x0 + len}" y2="${y}" stroke="#cbd5e1" stroke-width="0.6" stroke-dasharray="1.5,1.5" />`);
+      }
+      return out;
+    }
     function perfText() {
       if (!state.perf) return 'ไม่มีปรุ';
       return state.perfEvery === 1 ? 'ปรุระหว่างดวงทุกดวง' : `ปรุทุก ${state.perfEvery} ดวง`;
@@ -1598,6 +1705,7 @@
           const lx = stripX + 8 + (state.gap * s) / 2 + i * r.pitch * s;
           laneOffsets().forEach((off, j) => { labels += svgLabelArt('clip-roll-' + i + '-' + j, lx, stripY + off * s, lw, lh, rot, state.width * s, state.height * s); });
         }
+        labels += svgPinHoles(stripX + 8, stripY, nLbl * r.pitch * s, stripH, s);
         let firstPerf = true;
         for (let j = 0; j <= nLbl; j++) {
           if (!perfAtGap(j)) continue;
@@ -2005,6 +2113,7 @@
             : shapeEl(lx, sy + off * s, lw, lh, state.radiusPx, `fill="${state.faceColor}" stroke="#334155" stroke-width="1"`, undefined, rot);
         });
       }
+      out += svgPinHoles(sx, sy, stripW, stripH, s);
       for (let j = 0; j <= n; j++) {
         if (!perfAtGap(j)) continue;
         const gx = sx + j * r.pitch * s;
@@ -2025,10 +2134,10 @@
         ['ดวงต่อเมตร', `${fmt(perM, 2)} ดวง`],
         ['ความยาวต่อม้วน', `${fmt(r.totalLengthM, 2)} ม. (${state.rollQty.toLocaleString()} ดวง)`],
         ['หน้ากว้างม้วน', (r.perRoll || 1) > 1
-          ? `${fmt(r.linerWidth, 1)} mm (${r.perRoll}x${fmt(r.acrossWebDim, 0)} + ช่องไฟ ${r.gapAcross}x${r.perRoll - 1} + ขอบ ${state.margin}x2)`
-          : `${fmt(r.linerWidth, 1)} mm (ดวง ${fmt(r.acrossWebDim, 0)} + ขอบ ${state.margin} x 2)`],
+          ? `${fmt(r.linerWidth, 1)} mm (${r.perRoll}x${fmt(r.acrossWebDim, 0)} + ช่องไฟ ${r.gapAcross}x${r.perRoll - 1} + ${state.pin ? `รู ${state.pinStrip}x2 + ขอบ ${state.edgeMargin}x2` : `ขอบ ${state.margin}x2`})`
+          : `${fmt(r.linerWidth, 1)} mm (ดวง ${fmt(r.acrossWebDim, 0)} + ${state.pin ? `รู ${state.pinStrip}x2 + ขอบ ${state.edgeMargin}x2` : `ขอบ ${state.margin} x 2`})`],
         ['จำนวนดวงขวางหน้า', `${r.perRoll || 1} ดวง` + ((r.perRoll || 1) > 1 ? ` (ช่องไฟขวาง ${r.gapAcross} mm)` : '')],
-        ['ปรุระหว่างดวง', perfText()]
+        ['ปรุระหว่างดวง', perfText()], ...(state.pin ? [['รูคอม', `แถบรู ${state.pinStrip} mm • Ø${state.pinDia} ทุก ${fmt(pinHolePitch(calcResults), 1)} mm`]] : [])
       ];
       out += `<rect x="60" y="400" width="690" height="${20 + Math.ceil(info.length / 2) * 30}" rx="8" fill="#f8fafc" stroke="#e2e8f0" />`;
       info.forEach(([k, v], i) => {
@@ -2409,6 +2518,16 @@
         if (outlineOn()) { ctx.strokeStyle = 'rgba(30,41,59,0.55)'; ctx.lineWidth = Math.max(2, 0.35 * s); }
         else { ctx.strokeStyle = 'rgba(15,23,42,0.18)'; ctx.lineWidth = 1.5; }
         ctx.stroke();
+      }
+      if (state.pin) {
+        const hp = pinHolePitch(r) * s, rad = state.pinDia / 2 * s;
+        ctx.fillStyle = 'rgba(51,65,85,0.75)';
+        for (let lane = 0; lane < L; lane++) {
+          const top = (trim + lane * r.linerWidth) * s;
+          [top + state.pinStrip / 2 * s, top + (r.linerWidth - state.pinStrip / 2) * s].forEach(cy => {
+            for (let x = hp / 2; x < canvas.width; x += hp) { ctx.beginPath(); ctx.arc(x, cy, rad, 0, Math.PI * 2); ctx.fill(); }
+          });
+        }
       }
       if (state.perf) {
         ctx.strokeStyle = 'rgba(30,41,59,0.8)';
@@ -2987,6 +3106,21 @@
           else m.position.set(posX, y, exitZ + 0.16);
           m.castShadow = true;
           modelGroup.add(m);
+        }
+        if (state.pin) {
+          const holeMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
+          const holeGeo = new THREE.CircleGeometry(state.pinDia / 2, 20);
+          const hp = pinHolePitch(r);
+          for (let lane = 0; lane < lanes; lane++) {
+            const top = trim + lane * r.linerWidth;
+            [top + state.pinStrip / 2, top + r.linerWidth - state.pinStrip / 2].forEach(yy => {
+              for (let x = hp / 2; x < tailLength; x += hp) [1, -1].forEach(sd => {
+                const h = new THREE.Mesh(holeGeo, holeMat);
+                h.position.set(x, H - yy, exitZ + sd * 0.17); if (sd < 0) h.rotation.y = Math.PI;
+                modelGroup.add(h);
+              });
+            });
+          }
         }
         if (press) {
           // slit lines along the tail (both faces) and pink trimmed edges
